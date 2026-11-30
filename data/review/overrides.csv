@@ -1,4 +1,4 @@
-id,action,reason,google_id,address,lat,lon
+id,action,reason,google_id,address,lat,lon,name
 0187c81f-0c1d-4d8f-8415-f9be855f4614,keep,Parker & Peony consignment (wydaily 2023),,701 Merrimac Trail,37.26908,-76.67727
 77a84da6-0413-453b-ae64-62754bf1acf2,drop,The Yard Sale no trace online
 78bc0ac0-3861-4a7a-8afc-50cd472668e0,drop,Goodwill donation drop-off only
@@ -15,3 +15,6 @@ d7c11e45-b344-4731-93ff-d484c150ba79,drop,Lil' Red no trace online
 d7c2b091-62d4-4bea-b529-d35b9ab03dbc,drop,Hampton Roads Thrift no trace online
 f6ebc78f-4401-4afd-8971-79614eb580d7,drop,New Beginning no trace online
 76f0711d-7295-4d84-a825-e7040909504e,drop,Rise as One no trace online
+56f97c8f-80cd-4d02-913a-5f1faec6ab75,fix,No address in Overture (same phone as Uncle B's),,7330 George Washington Memorial Hwy,37.181427,-76.481529
+3c95791d-3c9f-4fd2-b0ae-e73eace96954,fix,All caps,,,,,Tom's Shack Thrift Store
+f15898e5-5f8e-4195-8b8c-6a02bd3952c0,fix,Odd casing,,,,,Nifty Thrifty

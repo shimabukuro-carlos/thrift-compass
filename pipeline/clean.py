@@ -97,6 +97,11 @@ def dedupe(stores):
 # print(len(standardize(raw)))  # Census matched: 101 of 107
 #print(len(dedupe(raw)))  # 4 DUPLICATE lines, then 103
 
+def tidy_name(name):
+    """Trims spaces and junk endings like ', Inc.' or '- Williamsburg, VA'."""
+    name = re.sub(r"\s*-\s*[A-Za-z ]+, VA$", "", name.strip())
+    return re.sub(r",?\s+(Inc|LLC)\.?$", "", name, flags=re.I)
+
 def keep_thrift(stores):
     """Keeps stores with a thrift name, OSM tag, Google thrift type, or a keep override."""
     overrides = {r["id"]: r for r in csv.DictReader(open(OVERRIDES))}
@@ -112,6 +117,7 @@ def keep_thrift(stores):
         if g.get("closed") == "yes" and o.get("action") != "keep":
             print("CLOSED on Google:", s["name"], "|", s["address"])
             continue
+        s["name"] = o.get("name") or tidy_name(s["name"])
         if o.get("address"):
             s["address"], s["lat"], s["lon"] = o["address"], o["lat"], o["lon"]
         if (o.get("action") == "keep" or THRIFT_WORDS.search(s["name"])
