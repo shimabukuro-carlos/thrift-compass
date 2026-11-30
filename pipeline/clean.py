@@ -13,6 +13,11 @@ SAME_SPOT = 0.1  # if two stores are this many miles close it is the same store.
 COMMON_WORDS = {"thrift", "store", "stores", "shop", "the", "and", "of", "inc", "llc"}
 ALIASES = {"disabled american veterans": "dav",
            "childrens hospital of the kings daughters": "chkd"}
+OSM = "data/raw/osm.tsv"
+OVERRIDES = "data/review/overrides.csv"
+UNVERIFIED = "data/review/unverified.csv"
+THRIFT_WORDS = re.compile(r"thrift|consign|resale|second ?hand|vintage|goodwill|\bdav\b"
+                          r"|disabled american|plato|once upon a child|twice", re.I)
 
 def miles(a, b):
     """Distance in miles between two (lat, lon) points."""
@@ -89,10 +94,33 @@ def dedupe(stores):
 # print(len(standardize(raw)))  # Census matched: 101 of 107
 #print(len(dedupe(raw)))  # 4 DUPLICATE lines, then 103
 
+def keep_thrift(stores):
+    """Keeps stores with a thrift name or an OSM thrift tag, then applies the overrides."""
+    overrides = {r["id"]: r["action"] for r in csv.DictReader(open(OVERRIDES))}
+    osm = [{"name": o["name"], "lat": o["@lat"], "lon": o["@lon"]}
+           for o in csv.DictReader(open(OSM), delimiter="\t") if o["shop"] == "second_hand"]
+    kept, unverified = [], []
+    for s in stores:
+        action = overrides.get(s["id"])
+        if action == "drop":
+            continue
+        if action == "keep" or THRIFT_WORDS.search(s["name"]) or any(is_duplicate(s, o) for o in osm):
+            kept.append(s)
+        else:
+            unverified.append(s)
+
+    with open(UNVERIFIED, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["id", "name", "address", "city"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(unverified)
+    print("Kept", len(kept), "| unverified", len(unverified), "->", UNVERIFIED)
+    return kept
+
 def run():
     """Cleans the raw list and saves it to data/clean.csv."""
     stores = [s for s in csv.DictReader(open(RAW))
               if s["operating_status"] != "permanently_closed"]
+    stores = keep_thrift(stores)
     stores = standardize(stores)
     stores = dedupe(stores)
 
