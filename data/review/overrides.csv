@@ -1,6 +1,17 @@
-id,action,reason
-0187c81f-0c1d-4d8f-8415-f9be855f4614,keep,Parker & Peony consignment (wydaily 2023)
-77a84da6-0413-453b-ae64-62754bf1acf2,keep,The Yard Sale family thrift since 2010
+id,action,reason,google_id,address,lat,lon
+0187c81f-0c1d-4d8f-8415-f9be855f4614,keep,Parker & Peony consignment (wydaily 2023),,701 Merrimac Trail,37.26908,-76.67727
+77a84da6-0413-453b-ae64-62754bf1acf2,drop,The Yard Sale no trace online
 78bc0ac0-3861-4a7a-8afc-50cd472668e0,drop,Goodwill donation drop-off only
 ea6fa423-8bc7-496b-aac3-39aec089c3ed,drop,Glen Allen Goodwill wrong address
 c0178c0f-f657-4983-a363-5a808a9facfb,drop,Kyngz mostly furniture
+3fc38537-e71e-49c4-ad65-a6a2eac7c219,drop,Vintage Faire is a pop-up event
+292a4f6f-ef7a-47fe-9fb4-310b5c436cf0,drop,Colonna & Co closed (estate sales now)
+11e2da49-b0d0-46c8-bc66-e45ddef4fd52,keep,Secondhand Stylish real store not on Google
+e26b20c7-db3f-486c-bd95-832d243b8aa7,keep,Thread Local 360 thrift (Google says clothing)
+ffc67a82-3fb2-4154-8782-bbddd37c083d,keep,CHKD moved to Mooretown Rd (wydaily 2019),,6610 Mooretown Rd,37.33029,-76.73445
+d7c11e45-b344-4731-93ff-d484c150ba79,drop,Lil' Red no trace online
+1607c75c-f014-4304-9ef7-90ea72b509a8,drop,David & Dianne no trace online
+33c9ebcf-22b4-4585-b33d-1b00e40f711f,drop,Hampton Roads Thrift no trace online
+d7c2b091-62d4-4bea-b529-d35b9ab03dbc,drop,Hampton Roads Thrift no trace online
+f6ebc78f-4401-4afd-8971-79614eb580d7,drop,New Beginning no trace online
+76f0711d-7295-4d84-a825-e7040909504e,drop,Rise as One no trace online

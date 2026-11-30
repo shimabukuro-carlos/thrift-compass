@@ -1,40 +1,69 @@
 import csv
 import json
 import os
+import sys
 import urllib.request
 
+from clean import OVERRIDES, SAME_SPOT, miles, name_words
 
-def google_id(name, address, city):
+FIELDS = "places.id,places.displayName,places.location,places.businessStatus,places.primaryType"
+
+def find(s):
+    """Searches Google by name near our pin and returns (google_id, thrift, closed)."""
+    here = (float(s["lat"]), float(s["lon"]))
+    body = {"textQuery": s["name"], "pageSize": 5,
+            "locationBias": {"circle": {"center": {"latitude": here[0], "longitude": here[1]},
+                                        "radius": 300.0}}}
     req = urllib.request.Request(
         "https://places.googleapis.com/v1/places:searchText",
-        data=json.dumps({"textQuery": f"{name} {address} {city}"}).encode(),
+        data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json",
                  "X-Goog-Api-Key": os.environ["GOOGLE_PLACES_KEY"],
-                 "X-Goog-FieldMask": "places.id,places.formattedAddress"},
+                 "X-Goog-FieldMask": FIELDS},
     )
-    places = json.load(urllib.request.urlopen(req)).get("places")
-    if not places:
-        print("NOT FOUND:", name, "|", address)
-        return ""
-    google_address = places[0]["formattedAddress"]
-    number = address.split(" ")[0]
-    if number.isdigit() and number not in google_address:
-        print("REJECTED:", name, "|", address, "| Google:", google_address)
-        return ""
-    return places[0]["id"]
+    ours = name_words(s["name"])
+    for p in json.load(urllib.request.urlopen(req)).get("places", []):
+        theirs = name_words(p["displayName"]["text"])
+        there = (p["location"]["latitude"], p["location"]["longitude"])
+        if miles(here, there) <= SAME_SPOT and ours and theirs and (ours <= theirs or theirs <= ours):
+            thrift = "yes" if p.get("primaryType") == "thrift_store" else "no"
+            closed = "yes" if p.get("businessStatus") == "CLOSED_PERMANENTLY" else "no"
+            return p["id"], thrift, closed
+    print("NOT FOUND:", s["name"], "|", s["address"])
+    return "", "no", "no"
 
 
-# reuse IDs from the last run
+OUT = "data/google_ids.csv"
+FRESH = "--fresh" in sys.argv  # monthly full run: search every store again
+
+# reuse results from the last run, including misses
 saved = {}
-if os.path.exists("data/google_ids.csv"):
-    for row in csv.DictReader(open("data/google_ids.csv")):
-        saved[row["id"]] = row["google_id"]
+if os.path.exists(OUT) and not FRESH:
+    for row in csv.DictReader(open(OUT)):
+        saved[row["id"]] = row
+
+# human fixes: a pasted Google ID wins, a moved store searches from its new pin
+fixes = {r["id"]: r for r in csv.DictReader(open(OVERRIDES))}
 
 stores = list(csv.DictReader(open("data/raw/overture.csv")))
-with open("data/google_ids.csv", "w") as f:
-    f.write("id,google_id\n")
+calls = blanks = 0
+with open(OUT, "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "google_id", "thrift", "closed"])
     for s in stores:
-        gid = saved.get(s["id"]) or google_id(s["name"], s["address"], s["city"])
-        f.write(f"{s['id']},{gid}\n")
+        o = fixes.get(s["id"], {})
+        if o.get("lat"):
+            s["lat"], s["lon"] = o["lat"], o["lon"]
+        if o.get("google_id"):
+            row = [s["id"], o["google_id"], "no", "no"]
+        elif s["id"] in saved:
+            r = saved[s["id"]]
+            row = [s["id"], r["google_id"], r["thrift"], r["closed"]]
+        else:
+            row = [s["id"], *find(s)]
+            calls += 1
+        blanks += not row[1]
+        w.writerow(row)
 
-print("Done")
+print("Done |", calls, "Google calls |", blanks, "with no Google ID")
+

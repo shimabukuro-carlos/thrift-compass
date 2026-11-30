@@ -12,12 +12,15 @@ CLEAN = "data/clean.csv"
 SAME_SPOT = 0.1  # if two stores are this many miles close it is the same store. 
 COMMON_WORDS = {"thrift", "store", "stores", "shop", "the", "and", "of", "inc", "llc"}
 ALIASES = {"disabled american veterans": "dav",
-           "childrens hospital of the kings daughters": "chkd"}
+           "childrens hospital of the kings daughters": "chkd",
+           "2nd": "second"}
 OSM = "data/raw/osm.tsv"
 OVERRIDES = "data/review/overrides.csv"
 UNVERIFIED = "data/review/unverified.csv"
+GOOGLE = "data/google_ids.csv"
 THRIFT_WORDS = re.compile(r"thrift|consign|resale|second ?hand|vintage|goodwill|\bdav\b"
                           r"|disabled american|plato|once upon a child|twice", re.I)
+NOT_THRIFT = re.compile(r"furniture|outlet|pawn", re.I)  # Google or OSM alone can't let these in
 
 def miles(a, b):
     """Distance in miles between two (lat, lon) points."""
@@ -95,16 +98,25 @@ def dedupe(stores):
 #print(len(dedupe(raw)))  # 4 DUPLICATE lines, then 103
 
 def keep_thrift(stores):
-    """Keeps stores with a thrift name or an OSM thrift tag, then applies the overrides."""
-    overrides = {r["id"]: r["action"] for r in csv.DictReader(open(OVERRIDES))}
+    """Keeps stores with a thrift name, OSM tag, Google thrift type, or a keep override."""
+    overrides = {r["id"]: r for r in csv.DictReader(open(OVERRIDES))}
+    google = {r["id"]: r for r in csv.DictReader(open(GOOGLE))}
     osm = [{"name": o["name"], "lat": o["@lat"], "lon": o["@lon"]}
            for o in csv.DictReader(open(OSM), delimiter="\t") if o["shop"] == "second_hand"]
     kept, unverified = [], []
     for s in stores:
-        action = overrides.get(s["id"])
-        if action == "drop":
+        o = overrides.get(s["id"], {})
+        g = google.get(s["id"], {})
+        if o.get("action") == "drop":
             continue
-        if action == "keep" or THRIFT_WORDS.search(s["name"]) or any(is_duplicate(s, o) for o in osm):
+        if g.get("closed") == "yes" and o.get("action") != "keep":
+            print("CLOSED on Google:", s["name"], "|", s["address"])
+            continue
+        if o.get("address"):
+            s["address"], s["lat"], s["lon"] = o["address"], o["lat"], o["lon"]
+        if (o.get("action") == "keep" or THRIFT_WORDS.search(s["name"])
+                or (not NOT_THRIFT.search(s["name"])
+                    and (g.get("thrift") == "yes" or any(is_duplicate(s, x) for x in osm)))):
             kept.append(s)
         else:
             unverified.append(s)
@@ -116,6 +128,28 @@ def keep_thrift(stores):
     print("Kept", len(kept), "| unverified", len(unverified), "->", UNVERIFIED)
     return kept
 
+def check_google(stores):
+    """Drops stale copies Google can't find and prints stores sharing a Google ID."""
+    google = {r["id"]: r["google_id"] for r in csv.DictReader(open(GOOGLE))}
+    found = [s for s in stores if google.get(s["id"])]
+    kept, seen = [], {}
+    for s in stores:
+        gid = google.get(s["id"])
+        if gid:
+            if gid in seen:
+                print("SHARED ID:", s["name"], "and", seen[gid])
+            seen[gid] = s["name"]
+            kept.append(s)
+            continue
+        wa = name_words(s["name"])
+        twin = next((f for f in found if f["city"] == s["city"] and wa
+                     and (wa <= name_words(f["name"]) or name_words(f["name"]) <= wa)), None)
+        if twin:
+            print("STALE:", s["name"], "|", s["address"], "-> has ID at", twin["address"])
+        else:
+            kept.append(s)
+    return kept
+
 def run():
     """Cleans the raw list and saves it to data/clean.csv."""
     stores = [s for s in csv.DictReader(open(RAW))
@@ -123,6 +157,7 @@ def run():
     stores = keep_thrift(stores)
     stores = standardize(stores)
     stores = dedupe(stores)
+    stores = check_google(stores)
 
     with open(CLEAN, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=stores[0].keys())
