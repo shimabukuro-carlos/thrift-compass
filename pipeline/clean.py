@@ -1,0 +1,107 @@
+"""Cleans the raw Overture list: drops closed stores, fixes addresses, removes duplicates."""
+
+import csv
+import math
+import re
+import string
+
+import censusgeocode
+
+RAW = "data/raw/overture.csv"
+CLEAN = "data/clean.csv"
+SAME_SPOT = 0.1  # if two stores are this many miles close it is the same store. 
+COMMON_WORDS = {"thrift", "store", "stores", "shop", "the", "and", "of", "inc", "llc"}
+ALIASES = {"disabled american veterans": "dav",
+           "childrens hospital of the kings daughters": "chkd"}
+
+def miles(a, b):
+    """Distance in miles between two (lat, lon) points."""
+    dy = (a[0] - b[0]) * 69
+    dx = (a[1] - b[1]) * 69 * math.cos(math.radians(a[0]))
+    return math.hypot(dx, dy)
+
+def name_words(name):
+    """Shortens a store name to the words that identify it."""
+    text = re.sub(r"[^a-z0-9]+", " ", name.lower().replace("'", ""))
+    for long_name, short in ALIASES.items():
+        text = text.replace(long_name, short)
+    return set(text.split()) - COMMON_WORDS
+
+#print(name_words("Disabled American Veterans Thrift Store"))
+#print(name_words("DAV Thrift Store"))
+#print(name_words("Goodwill Industries International, Inc."))
+
+#def load():
+    """Reads the raw Overture list without the permanently closed stores."""
+    return [s for s in csv.DictReader(open(RAW))
+            if s["operating_status"] != "permanently_closed"]
+
+def standardize(stores):
+    """Replaces each address with the Census version and marks it verified."""
+    rows = [{"id": s["id"], "street": s["address"], "city": s["city"],
+             "state": "VA", "zip": s["zip"][:5]} for s in stores]
+    census = censusgeocode.CensusGeocode(benchmark="Public_AR_Current")
+    results = {r["id"]: r for r in census.addressbatch(rows, returntype="locations")}
+
+    for s in stores:
+        r = results.get(s["id"])
+        if r and r["match"]:
+            street, city, state, zip_code = r["parsed"].split(", ")
+            unit = re.search(r"(#\s*\w+|\b(?:Ste|Suite|Unit)\.?\s*\w+)", s["address"])
+            s["address"] = string.capwords(street) + (" " + unit.group(1) if unit else "")
+            s["city"] = string.capwords(city)
+            s["zip"] = zip_code
+            s["verified"] = "yes"
+        else:
+            s["verified"] = "no"  # keep Overture's address
+    print("Census matched:", sum(s["verified"] == "yes" for s in stores), "of", len(stores))
+    return stores
+
+#stores = [s for s in csv.DictReader(open(RAW))
+#          if s["operating_status"] != "permanently_closed"]
+#stores = standardize(stores)
+#for s in stores[:5]:
+#   print(s["name"], "|", s["address"], "|", s["city"], s["zip"], s["verified"])
+
+def is_duplicate(a, b):
+    """Two stores are the same if they sit within SAME_SPOT and share a name."""
+    close = miles((float(a["lat"]), float(a["lon"])),
+                  (float(b["lat"]), float(b["lon"]))) <= SAME_SPOT
+    wa, wb = name_words(a["name"]), name_words(b["name"])
+    return close and wa and wb and (wa <= wb or wb <= wa)
+
+
+def dedupe(stores):
+    """Keeps the copy of each store Overture is most confident in."""
+    stores = sorted(stores, key=lambda s: float(s["confidence"] or 0), reverse=True)
+    kept = []
+    for s in stores:
+        twin = next((k for k in kept if is_duplicate(s, k)), None)
+        if twin:
+            print("DUPLICATE:", s["name"], "|", s["address"], "-> kept", twin["name"])
+        else:
+            kept.append(s)
+    return kept
+
+# Tests: uncomment one at a time
+#raw = [s for s in csv.DictReader(open(RAW)) if s["operating_status"] != "permanently_closed"]
+# print(name_words("DAV Thrift Store"))  # {'dav'}
+# print(len(standardize(raw)))  # Census matched: 101 of 107
+#print(len(dedupe(raw)))  # 4 DUPLICATE lines, then 103
+
+def run():
+    """Cleans the raw list and saves it to data/clean.csv."""
+    stores = [s for s in csv.DictReader(open(RAW))
+              if s["operating_status"] != "permanently_closed"]
+    stores = standardize(stores)
+    stores = dedupe(stores)
+
+    with open(CLEAN, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=stores[0].keys())
+        w.writeheader()
+        w.writerows(stores)
+    print("Wrote", CLEAN, "with", len(stores), "stores")
+
+
+if __name__ == "__main__":
+    run()
