@@ -605,7 +605,7 @@
       document.body.classList.remove("closed");
 
       $("sTags").innerHTML = tagPills(s);
-      $("sHours").innerHTML = statusHtml(s);
+      $("sHours").innerHTML = panelHours(s, !!reviewCache[s.google_id]);
       $("sName").textContent = s.name;
       $("sAddr").textContent = `${s.address}, ${s.city}`;
       showDistance(s);
@@ -651,9 +651,9 @@
         .then(d => {
           if (d.error) throw d.error;
           reviewCache[id] = d;
-          // keep Google's hours so hovering this store works from now on
+          // keep Google's hours so reopening this store shows them right away
           if (d.hours && d.hours.length) stores.filter(x => x.google_id === id).forEach(x => x.hours = d.hours);
-          if (stores[selected] && stores[selected].google_id === id) $("sHours").innerHTML = statusHtml(stores[selected]);
+          if (stores[selected] && stores[selected].google_id === id) $("sHours").innerHTML = panelHours(stores[selected], true);
           if (stores[selected] && stores[selected].google_id === id) renderReviews(d);
         })
         .catch(() => {
@@ -711,10 +711,14 @@
       const st = hoursStatus(s);
       return st ? `<div class="status ${st.open ? "open" : "shut"}">${st.text}</div>` : "";
     }
+    // in the panel, say so when no hours exist, but wait for Google's answer first
+    function panelHours(s, loaded) {
+      return statusHtml(s) || (loaded || !s.google_id ? `<p class="note">Hours not listed.</p>` : "");
+    }
 
     function hoverCard(s) {
       const away = start ? ` · ${dist(stores.indexOf(s)).toFixed(1)} mi` : "";
-      return `<b>${esc(s.name)}</b><small>${esc(s.city)}${away}</small>${statusHtml(s)}<div class="tags">${tagPills(s)}</div>`;
+      return `<b>${esc(s.name)}</b><small>${esc(s.city)}${away}</small><div class="tags">${tagPills(s)}</div>`;
     }
 
     /* ---------- store names on the map when you're zoomed in close ---------- */
