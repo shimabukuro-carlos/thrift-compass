@@ -51,7 +51,7 @@
       position: fixed; z-index: 1001; top: 0; left: 0; right: 0; height: var(--bar); box-sizing: border-box;
       display: flex; align-items: center; gap: 10px; padding: 0 18px;
       padding-bottom: 14px;
-      background: linear-gradient(to top, var(--ink) 0 2.5px, var(--brown) 2.5px 6.5px, var(--orange) 6.5px 10.5px, var(--stripe-mustard) 10.5px 14.5px, var(--paper) 14.5px);
+      background: linear-gradient(to top, var(--ink) 0 2.5px, var(--brown) 2.5px 5.5px, var(--maroon) 5.5px 8.5px, var(--orange) 8.5px 11.5px, var(--stripe-mustard) 11.5px 14.5px, var(--paper) 14.5px);
       user-select: none; -webkit-user-select: none;
     }
     .mark { position: relative; width: 48px; height: 48px; flex: none; }
@@ -244,6 +244,7 @@
       max-width: calc(100vw - 32px); box-shadow: var(--shadow);
     }
     #toast[hidden], #toastX[hidden] { display: none; }
+    #toastX .xi { display: none; }
     #toast:has(#toastX:not([hidden])) { padding-right: 8px; }
     #toast button { height: 30px; padding: 0 10px; border: var(--line); border-radius: var(--radius-sm); background: var(--paper-hi); font-weight: 700; cursor: pointer; }
     body.picking .leaflet-container { cursor: crosshair; }
@@ -317,6 +318,7 @@
     .nearhead .rm[hidden] { display: none; }
     #trip .acts { display: flex; align-items: center; gap: 2px; }
     #trip .rm.del { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; }
+    #trip .rm .swi { display: none; }
     #trip .rm.del svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
     #trip .stops li.swap { background: var(--paper-hi); box-shadow: inset 4px 0 0 var(--maroon); }
     #trip li.empty { display: block; color: var(--ink-2); }
@@ -401,6 +403,157 @@
     #logo img { position: absolute; display: block; }
     #logo .ring { left: 0; top: 0; width: 100%; height: 100%; }
     #logo .tie { left: 47.43%; top: 34.88%; width: 5.73%; height: 31.03%; transform-origin: 50% 100%; opacity: 0; }
+
+    /* ---------- phones: map on top, the panel becomes a sheet you drag up and down ---------- */
+    .grab, .nearbtn, .autosel { display: none; }
+    @media (max-width: 699px) {
+      :root { --bar: 54px; --bezel: 8px; --ease: cubic-bezier(.2,.8,.2,1); --t-press: 100ms; --t-ui: 200ms; --t-screen: 240ms; --t-sheet: .34s; }
+      #topbar { padding: 0 14px 14px; gap: 8px; }
+      .mark { width: 32px; height: 32px; }
+      #topbar h1 { font-size: 19px; }
+      #panel, body.closed #panel {
+        top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 46dvh;
+        border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 0 var(--ink);
+        transform: none; opacity: 1; pointer-events: auto; transition: height var(--t-sheet) var(--ease); z-index: 1001;
+      }
+      #panel.dragging-sheet, #panel[data-sheet="drag"] { transition: none; }
+      .scroll, #trip .stops, .views { overscroll-behavior: contain; }
+      body .leaflet-control-attribution { display: block; padding: 3px 8px; border: 2.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--paper-hi); color: var(--ink); font: 11px "Space Mono", monospace; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s; }
+      body.credits .leaflet-control-attribution { opacity: 1; visibility: visible; pointer-events: auto; }
+      .grab { display: block; flex: none; height: 22px; margin-bottom: -10px; touch-action: none; cursor: grab; }
+      .grab::before { content: ""; display: block; width: 42px; height: 5px; margin: 9px auto 0; border-radius: 3px; background: var(--ink-3); }
+      #panel .tabs { touch-action: none; padding-top: 12px; }
+      #close, #open { display: none; }
+      .scroll, #trip .tf { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+      .tiles { margin-top: 14px; gap: 10px; }
+      .tile { padding: 10px 6px 8px; }
+      .lcdbox b { font-size: 22px; }
+      .lcdbox b.long { font-size: 18px; }
+      #trip .tf { padding-top: 10px; gap: 8px; }
+      #trip .go { height: 40px; }
+      /* map credits and the (i) move to the top left, out from under the sheet */
+      #credit { top: calc(var(--bar) + var(--bezel) + 10px); bottom: auto; right: auto; left: calc(var(--bezel) + 10px); }
+      /* credits open under the (i), wrapping before the zoom buttons instead of covering them */
+      .leaflet-bottom.leaflet-right { top: calc(var(--bezel) + 40px); bottom: auto; left: calc(var(--bezel) + 10px); right: calc(var(--bezel) + 62px); }
+      .leaflet-bottom.leaflet-right .leaflet-control { float: left; margin: 0; }
+      #toast { top: calc(var(--bar) + var(--bezel) + 48px); }
+  .search input { font-size: 16px; }  /* under 16px, iPhones zoom the page when you tap the box */
+  /* stores: Near you is a button next to All stores, not its own section */
+  .barrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .barrow .allbar { margin-top: 0; }
+  .nearbtn { display: flex; }
+  .nearhead, #nearBox { display: none; }
+  /* trip: stops and type as two dropdowns side by side, smaller rows, totals and the Maps button always showing */
+  .auto { margin: 12px 18px 4px; }
+  .auto .seg { display: none; }
+  .autosel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dd { position: relative; }
+  .ddbtn {
+    width: 100%; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 12px; cursor: pointer;
+    border: var(--line); border-radius: var(--radius); background: var(--paper-hi); box-shadow: var(--shadow);
+    font: 700 13px "Space Mono", monospace; color: var(--ink); transition: transform 90ms, box-shadow 90ms, background .15s, color .15s;
+  }
+  .ddbtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .ddbtn small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .ddbtn b { flex: 1; min-width: 0; display: flex; align-items: center; white-space: nowrap; }
+  .ddbtn .chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform .2s; }
+  .ddbtn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .ddbtn[aria-expanded="true"] small { color: var(--paper); opacity: .7; }
+  .ddbtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .ddmenu {
+    position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; right: 0; display: grid; gap: 6px; padding: 8px;
+    background: var(--paper-hi); border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); transition: opacity .16s ease-out, transform .16s cubic-bezier(.2,.8,.2,1), visibility .16s;
+  }
+  .ddmenu[hidden] { display: grid; opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none; }
+  .ddmenu button { transition: transform 90ms, background .15s, color .15s; }
+  .ddmenu button:active { transform: scale(.94); }
+  #kindDD .ddmenu { grid-template-columns: 1fr 1fr; left: auto; width: calc(200% + 8px); }
+  .ddmenu button {
+    height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    border: var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: 700 13px "Space Mono", monospace;
+  }
+  .ddmenu button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .key.all { background: conic-gradient(var(--maroon) 0 120deg, var(--mustard) 0 240deg, var(--orange) 0); }
+  @media (prefers-reduced-motion: reduce) {
+    #panel, .ddmenu, .ddmenu button, .ddbtn .chev, body .leaflet-control-attribution { transition: none !important; }
+  }
+  #trip .stops { padding: 0 18px; }
+  /* one grid: badge column, name, actions, faint drag handle on the right */
+  #trip .stops li { grid-template-columns: 28px 1fr auto auto; gap: 10px; padding: 0; min-height: 52px; }
+  #trip .stops li > span:first-child:not(.grip) { display: none; }
+  #trip .stops .num { width: 28px; height: 28px; font-size: 12px; }
+  #trip .stops li > div > span { display: none; }
+  #trip .grip { order: 4; width: 24px; height: 36px; color: var(--ink-3); opacity: .55; }
+  #trip .acts { gap: 0; }
+  #trip .rm { color: var(--ink-3); }
+  #trip .rm:not(.del) { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; }
+  #trip .rm .txt { display: none; }
+  #trip .rm .swi { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #trip .rm.del { width: 36px; height: 36px; }
+  #trip .rm.del svg { width: 11px; height: 11px; }
+  #trip .stops li > .rm { width: auto; padding: 0 4px; }  /* Change / Cancel stay as words */
+  /* dropdowns: flat, so the tabs and the Maps button are the only heavy things up here */
+  .auto { margin: 10px 18px 2px; }
+  .ddbtn { height: 36px; box-shadow: none; border-width: 2px; }
+  .ddbtn:active { transform: none; background: var(--paper); }
+  /* footer: miles and time are one quiet line above the button */
+  #trip .tf { padding: 10px 18px; gap: 8px; }
+  #trip .lcds { display: flex; align-items: baseline; gap: 6px; }
+  #trip .lcdbox { display: inline-flex; padding: 0; border: 0; background: none; box-shadow: none; }
+  #trip .lcdbox span { display: none; }
+  #trip .lcdbox + .lcdbox::before { content: "\00b7"; margin-right: 6px; color: var(--ink-3); font-weight: 700; }
+  #trip .lcdbox b, #trip .lcdbox b.long { font-size: 15px; line-height: 1.2; }
+  #trip #tripMiles::after { content: " mi"; font-size: 13px; }
+  #trip .lcdbox b small { font-size: 13px; margin-left: 2px; }
+  #trip .go { height: 40px; }
+  /* no start yet: just the prompt and its two buttons */
+  #trip.nostart .auto, #trip.nostart .tf { display: none; }
+  #trip.nostart .stops li.empty { padding: 16px 0; font-weight: 700; font-size: 14px; }
+  #trip.nostart li.empty .btns button { height: 40px; }
+  /* smallest: only the Stores and Trip tabs */
+  body:not(.storeview) #panel[data-sheet="peek"] > :not(.grab):not(.tabs),
+  body.tripmode #panel[data-sheet="peek"] > :not(.grab):not(.tabs) { display: none !important; }
+  /* a store's page: no tabs, no search, its own header is what you drag */
+  body.storeview:not(.tripmode) #panel .tabs, body.storeview:not(.tripmode) #panel .panel-head { display: none; }
+  body.storeview:not(.tripmode) .store .shead { touch-action: none; }
+  #panel[data-sheet="peek"] .tabs { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  /* ---------- motion: one easing, three durations, a press on everything you can tap ---------- */
+  .toggle, .x, .tile, .allbar, .btns button, .btn, .ddbtn, .ddmenu button { transition-timing-function: var(--ease); }
+  .chip, .back, .rmore, .reset, #trip .rm, .nearhead .rm, #credit, .pickstart button, .rows button, .tabs .seg button, #toast button, .stepbtn, #map .leaflet-bar a, .stop-pin .bub {
+    transition: scale var(--t-press) var(--ease), background-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease), opacity var(--t-ui) var(--ease);
+  }
+  .chip:active, .back:active, .rmore:active, .reset:active, #trip .rm:active, .nearhead .rm:active, #credit:active, .pickstart button:active, .tabs .seg button:active, #toast button:active, .stepbtn:not(:disabled):active, #map .leaflet-bar a:active, .stop-pin .bub:active { scale: .94; }
+  .rows button:active { scale: .985; background: rgba(31,26,23,.1); }
+  #trip .go { transition: transform var(--t-press) var(--ease), box-shadow var(--t-press) var(--ease), opacity var(--t-ui) var(--ease); }
+  #trip .go:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  /* screens: a short fade and slide next to the height change; a store page comes in from the right */
+  @keyframes tcIn { from { opacity: 0; translate: 0 8px; } }
+  .views, .panel-head, #trip { animation: tcIn var(--t-screen) var(--ease) backwards; }
+  .view { transition: transform var(--t-screen) var(--ease), opacity var(--t-screen) var(--ease), visibility var(--t-screen); }
+  .view.right { opacity: 0; }
+  /* stops stepper: [ - ]  4 stops  [ + ] in the dropdown's slot */
+  .stepper { height: 38px; display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; }
+  .stepval { display: flex; justify-content: center; overflow: hidden; font-weight: 700; font-size: 13px; white-space: pre; }
+  .stepval b { display: inline-block; min-width: 1ch; text-align: right; }
+  .stepbtn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper-hi); color: var(--ink); }
+  .stepbtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .stepbtn:disabled { opacity: .35; cursor: not-allowed; }
+  #kindDD .ddbtn { height: 38px; }
+  /* the one-line message pill under the top bar */
+  /* sits in the gap between the (i) and the zoom column, so it never covers either */
+  #toast { top: calc(var(--bar) + var(--bezel) + 10px); left: calc(var(--bezel) + 48px); transform: none; max-width: calc(100vw - 2 * var(--bezel) - 114px); white-space: nowrap; width: max-content; min-height: 0; gap: 6px; padding: 3px 4px 3px 12px; border-radius: 999px; font-size: 12px; line-height: 1.3; animation: tcDrop var(--t-screen) var(--ease) backwards; }
+  #toast:has(#toastX:not([hidden])) { padding-right: 4px; }
+  #toast.out { animation: tcLift var(--t-ui) var(--ease) forwards; }
+  #toast #toastX { flex: none; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+  #toast #toastX .tx { display: none; }
+  #toastX .xi { display: block; width: 11px; height: 11px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+  @keyframes tcDrop { from { opacity: 0; translate: 0 -12px; } }
+  @keyframes tcLift { to { opacity: 0; translate: 0 -12px; } }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --t-press: 0ms; --t-ui: 0ms; --t-screen: 0ms; --t-sheet: 0ms; }
+    .views, .panel-head, #trip, #toast, #toast.out { animation: none !important; }
+  }
+    }
   </style>
 </head>
 <body>
@@ -416,7 +569,8 @@
   <div id="map"></div>
 
   <aside id="panel" class="win">
-    <div class="tabs">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="tabs" id="tabs">
       <div class="seg"><button id="tabStores" aria-pressed="true">Stores</button><button id="tabTrip" aria-pressed="false">Trip <b id="tripN"></b></button></div>
       <button class="toggle" id="close" aria-label="Hide sidebar">
         <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14M4.5 7h1.5M4.5 10h1.5"/></svg>
@@ -436,7 +590,10 @@
             <button class="tile" data-kind="clothes"><img src="img/cats/clothes.png" alt=""><b>Clothing</b><em><i class="key clothes"></i><span id="n_clothes"></span></em></button>
             <button class="tile" data-kind="vintage"><img src="img/cats/vintage.png" alt=""><b>Vintage</b><em><i class="key vintage"></i><span id="n_vintage"></span></em></button>
           </div>
-          <button class="allbar" data-kind="all"><span>All stores</span><span id="nAll"></span></button>
+          <div class="barrow">
+            <button class="allbar" data-kind="all"><span>All stores</span><span id="nAll"></span></button>
+            <button class="allbar nearbtn" id="nearBtn"><span>Near you</span><i class="si" id="nearBtnIcon"></i></button>
+          </div>
           <div class="nearhead"><h3 class="near"><i class="si" id="nearIcon"></i>Near you</h3><button class="rm" id="loc">Change</button></div>
           <div id="nearBox"></div>
         </div>
@@ -482,6 +639,17 @@
           <button data-k="all" aria-pressed="true">All</button><button data-k="thrift" aria-pressed="false">Thrift</button>
           <button data-k="clothes" aria-pressed="false">Clothing</button><button data-k="vintage" aria-pressed="false">Vintage</button>
         </div>
+        <div class="autosel">
+          <div class="stepper" id="stopStep" role="group" aria-label="Number of stops">
+            <button class="stepbtn" data-d="-1" aria-label="Fewer stops"><svg viewBox="0 0 12 12"><path d="M2.5 6h7"/></svg></button>
+            <span class="stepval" aria-live="polite"><b id="stopVal"></b><span id="stopWord"> stops</span></span>
+            <button class="stepbtn" data-d="1" aria-label="More stops"><svg viewBox="0 0 12 12"><path d="M2.5 6h7M6 2.5v7"/></svg></button>
+          </div>
+          <div class="dd" id="kindDD">
+            <button class="ddbtn" aria-haspopup="true" aria-expanded="false"><small>Type</small><b id="kindVal"></b><svg class="chev" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3"/></svg></button>
+            <div class="ddmenu" hidden><button data-k="all"><i class="key all"></i>All</button><button data-k="thrift"><i class="key thrift"></i>Thrift</button><button data-k="clothes"><i class="key clothes"></i>Clothing</button><button data-k="vintage"><i class="key vintage"></i>Vintage</button></div>
+          </div>
+        </div>
       </div>
       <ol class="stops" id="stops"></ol>
       <div class="tf">
@@ -493,7 +661,7 @@
   </aside>
 
 
-  <div id="toast" class="win" hidden><span id="toastMsg"></span><button id="toastX">Cancel</button></div>
+  <div id="toast" class="win" hidden><span id="toastMsg"></span><button id="toastX" aria-label="Cancel"><span class="tx">Cancel</span><svg class="xi" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1 1 9"/></svg></button></div>
 
   <button id="credit" aria-label="Map credits" aria-expanded="false">i</button>
 
@@ -581,6 +749,106 @@
     $("close").onclick = () => { document.body.classList.add("closed"); if (tripShown() && drawn) fitTrip(); };
     $("open").onclick = () => { document.body.classList.remove("closed"); if (tripShown() && drawn) fitTrip(); };
 
+
+    /* ---------- phones: the panel is a sheet with three heights, like Apple Maps ---------- */
+    const phone = matchMedia("(max-width: 699px)");
+    const storeView = () => document.body.classList.contains("storeview") && !tripOpen();
+    // how tall the panel would be with nothing scrolling: the header plus every row of the open screen
+    function contentH() {
+      const panel = $("panel"), box = tripOpen() ? $("trip") : document.querySelector(".views");
+      const screen = tripOpen() ? $("trip") : $(screens.find(id => !$(id).matches(".left, .right")));
+      // a scroll box counts its rows, not its own height (it stretches to fill the panel)
+      const rows = el => {
+        const es = getComputedStyle(el);
+        let h = parseFloat(es.paddingTop) + parseFloat(es.paddingBottom);
+        for (const c of el.children) {
+          const cs = getComputedStyle(c);
+          if (cs.display === "none" || cs.position === "absolute") continue;
+          h += (c.matches(".scroll, #stops") ? rows(c) : c.offsetHeight) + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+        }
+        return h;
+      };
+      return Math.ceil(panel.clientTop + box.offsetTop + rows(screen));
+    }
+    const SHEET = {
+      peek: () => storeView()  // a store: just its header; otherwise just the two tabs
+        ? $("panel").clientTop + document.querySelector(".views").offsetTop + document.querySelector("#vStore .shead").offsetHeight
+        : $("tabs").offsetTop + $("tabs").offsetHeight,
+      half: () => Math.min(tripOpen() ? innerHeight - $("topbar").offsetHeight - 8 : Math.round(innerHeight * 0.46), contentH()),  // the trip tab stretches to its route  // never taller than what's in it
+      full: () => Math.min(innerHeight - $("topbar").offsetHeight - 8, contentH()),
+    };
+    let sheet = "peek", freeH = 0;  // starts small, like Apple Maps: just the two tabs. "free" is a height you let go at
+    // a free height only gets clamped when the content changes: never under the tabs, never taller than what's in it
+    const heightOf = s => s === "free" ? Math.max(SHEET.peek(), Math.min(freeH, SHEET.full())) : SHEET[s]();
+    function sheetH() { return phone.matches ? heightOf(sheet) : 0; }
+    function setSheet(s, px) {
+      if (!phone.matches) return;
+      const was = sheet; sheet = s; $("panel").dataset.sheet = s;
+      if (s === "free" && px !== undefined) freeH = px;
+      $("panel").style.height = heightOf(s) + "px";
+      if ((s !== was || (s === "free" && px !== undefined)) && tripShown() && drawn) fitTrip();
+    }
+    function fitSheet() {
+      if (phone.matches) setSheet(sheet); else $("panel").style.height = "";
+    }
+    phone.addEventListener("change", fitSheet);
+    addEventListener("resize", fitSheet);
+    fitSheet();
+    if (phone.matches) map.panBy([0, sheetH() / 2], { animate: false });  // Williamsburg sits above the sheet, not under it
+
+    // drag the grab bar or the tabs row; a flick carries it on to the next height, a slow release stays put unless it's near one
+    (() => {
+      const panel = $("panel");
+      let y0, h0, moved, last, lastT, v, lo, hi, swallow = false;
+      const move = e => {
+        const dy = e.clientY - y0;
+        if (!moved && Math.abs(dy) < 6) return;
+        if (!moved) { moved = true; panel.classList.add("dragging-sheet"); panel.dataset.sheet = "drag"; }  // contents show while it moves
+        v = (e.clientY - last) / Math.max(1, e.timeStamp - lastT); last = e.clientY; lastT = e.timeStamp;
+        const h = h0 - dy;  // follows the finger 1:1, with a little give past the ends
+        panel.style.height = (h > hi ? hi + (h - hi) * 0.25 : h < lo ? lo - (lo - h) * 0.25 : h) + "px";
+      };
+      const up = () => {
+        removeEventListener("pointermove", move);
+        if (!moved) return;
+        panel.classList.remove("dragging-sheet");
+        const h = panel.offsetHeight, names = Object.keys(SHEET), at = n => SHEET[n]();
+        let to;
+        const snapTo = n => n === "free" ? setSheet("free", Math.max(lo, Math.min(h, hi))) : setSheet(n);
+        if (Math.abs(v) > 0.45) {  // a flick goes on to the next height in its direction
+          const next = names.filter(n => v < 0 ? at(n) > h + 8 : at(n) < h - 8).sort((a, b) => v < 0 ? at(a) - at(b) : at(b) - at(a))[0];
+          to = next || names.reduce((a, b) => Math.abs(at(b) - h) < Math.abs(at(a) - h) ? b : a);
+        } else {  // a slow release snaps if it's within 36px of a height, otherwise it stays where it is
+          to = names.reduce((a, b) => Math.abs(at(b) - h) < Math.abs(at(a) - h) ? b : a);
+          if (Math.abs(at(to) - h) > 36) to = "free";
+        }
+        snapTo(to);
+        swallow = true; setTimeout(() => swallow = false, 60);  // the drag ended on a tab: don't also press it
+      };
+      panel.addEventListener("pointerdown", e => {
+        if (!phone.matches || e.button > 0 || !e.target.closest(storeView() ? ".grab, .shead" : ".grab, .tabs")) return;
+        y0 = last = e.clientY; h0 = panel.offsetHeight; lastT = e.timeStamp; moved = false; v = 0;
+        lo = SHEET.peek(); hi = Math.max(lo, SHEET.full());
+        addEventListener("pointermove", move);
+        addEventListener("pointerup", up, { once: true });
+        addEventListener("pointercancel", up, { once: true });
+      });
+      addEventListener("click", e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
+    $("q").addEventListener("focus", () => setSheet("full"));
+    document.querySelector(".grab").onclick = () => { if (sheet === "peek") setSheet("half"); };
+    // when what's in the panel changes (a list draws, reviews load, a stop is added), the sheet grows or shrinks to fit
+    (() => {
+      let queued = false;
+      const refit = () => {
+        if (queued || !phone.matches) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; if (!$("panel").classList.contains("dragging-sheet") && !document.body.classList.contains("dragging")) fitSheet(); });  // not mid-drag of the sheet or a stop; the drop redraws and refits
+      };
+      new MutationObserver(refit).observe($("panel"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+      $("panel").addEventListener("load", refit, true);  // tile and review images
+    })();
+
     // safe to drop into HTML, quotes included
     function esc(t) {
       return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -601,7 +869,7 @@
     const has = (s, tag) => (s.tags || "").split("|").includes(tag);
     const kindOf = s => has(s, "vintage") ? "vintage"
       : has(s, "consignment") || s.category === "second_hand_clothing_store" ? "clothes" : "thrift";
-    const titles = { all: "All stores", thrift: "Thrift stores", clothes: "Clothing stores", vintage: "Vintage stores" };
+    const titles = { near: "Near you", all: "All stores", thrift: "Thrift stores", clothes: "Clothing stores", vintage: "Vintage stores" };
     // what the shopper wants: the same three inputs as Caroline's recommend_stores()
     const want = { ownership: new Set(), tags: new Set(), maxDist: null };
     let stores = [], markers = [], kind = null, query = "", selected = null;
@@ -640,6 +908,7 @@
     /* ---------- which screen the sidebar shows ---------- */
     const screens = ["vBrowse", "vList", "vStore"];
     function show(n) {
+      document.body.classList.toggle("storeview", n === 2);
       screens.forEach((id, i) => {
         $(id).classList.toggle("left", i < n);
         $(id).classList.toggle("right", i > n);
@@ -658,7 +927,7 @@
     const picking = () => want.ownership.size || want.tags.size || want.maxDist !== null;
 
     function matches(s) {
-      if (kind && kind !== "all" && kindOf(s) !== kind) return false;
+      if (kind && kind !== "all" && kind !== "near" && kindOf(s) !== kind) return false;
       if (!passes(s)) return false;
       return !query || `${s.name} ${s.address} ${s.city}`.toLowerCase().includes(query);
     }
@@ -703,10 +972,11 @@
         : `<div class="btns"><button data-act="locate">Use my location</button><button data-act="pick">Pick on map</button></div>`;
       $("loc").hidden = !start;
       $("loc").textContent = editStart ? "Cancel" : "Change";
+      $("nearBtnIcon").outerHTML = start ? startMark().replace('class="si', 'id="nearBtnIcon" class="si') : `<i class="si" id="nearBtnIcon">${ICON.me}</i>`;  // filled arrow before a start is set
       $("nearIcon").outerHTML = start ? startMark().replace('class="si', 'id="nearIcon" class="si') : `<i class="si" id="nearIcon"></i>`;
     }
 
-    function showList(k) { kind = k; drawList(); show(1); }
+    function showList(k) { kind = k; drawList(); show(1); if (phone.matches) setSheet("full"); }  // full = as tall as the stores need
 
     document.querySelectorAll(".tile, .allbar").forEach(t => t.onclick = () => showList(t.dataset.kind));
     $("filterBtn").onclick = () => {
@@ -762,20 +1032,30 @@
       sortStores(); drawList();
       if (selected !== null) showDistance(stores[selected]);
       if (tripLive()) planTrip();
+      if (wantNear) { wantNear = false; if (!tripOpen()) showList("near"); }
     }
 
     /* ---------- the message bar: a standing prompt with Cancel while you're picking, or a short note that clears itself ---------- */
     const isPicking = () => document.body.classList.contains("picking");
     function showBar(msg, cancel) {
+      clearTimeout(showBar.t);
+      $("toast").classList.remove("out");
       $("toastMsg").textContent = msg;
       $("toastX").hidden = !cancel;
       $("toast").hidden = false;
     }
+    function hideBar() {  // on a phone the pill lifts away before it goes
+      const t = $("toast");
+      if (t.hidden || t.classList.contains("out")) return;
+      if (!phone.matches || reduceMotion) { t.hidden = true; return; }
+      t.classList.add("out");
+      showBar.t = setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 200);
+    }
     function standing() {
       clearTimeout(toast.t);
-      if (isPicking()) showBar("Tap the map to set your start", true);
-      else if (swapping !== null) showBar("Tap a store on the map, or find one in Stores", true);
-      else $("toast").hidden = true;
+      if (isPicking()) showBar(phone.matches ? "Tap the map for your start" : "Tap the map to set your start", true);
+      else if (swapping !== null) showBar(phone.matches ? "Pick a store to swap in" : "Tap a store on the map, or find one in Stores", true);
+      else hideBar();
     }
     function toast(msg) {
       clearTimeout(toast.t);
@@ -785,6 +1065,7 @@
 
     function pick(on) {
       document.body.classList.toggle("picking", on);
+      if (on) setSheet("peek");
       standing();
     }
     $("toastX").onclick = () => {
@@ -794,8 +1075,15 @@
     map.on("click", e => {
       if (!document.body.classList.contains("picking")) return;
       setStart(e.latlng.lat, e.latlng.lng, "map");
-      pick(false);
+      pick(false); setSheet("half");
     });
+
+    // phone: Near you opens the list closest first. With no start yet, it asks for one and opens the list once it's set
+    let wantNear = false;
+    $("nearBtn").onclick = () => {
+      if (start) return showList("near");
+      wantNear = true; locate();
+    };
 
     function locate() {
       const off = () => { pick(true); toast("Couldn't get your location. Tap the map instead."); };
@@ -864,9 +1152,11 @@
 
       // fly so the store lands in the middle of the map you can see, not under the sidebar
       // (offsetLeft/Width ignore the slide-in transform, so this is right even while the panel is still moving)
+      // on a phone, above the sheet instead
+      if (sheet !== "half") setSheet("half");
       const zoom = Math.max(map.getZoom(), 13), panel = $("panel");
-      const shift = (panel.offsetLeft + panel.offsetWidth) / 2;
-      const center = map.unproject(map.project([s.lat, s.lon], zoom).subtract([shift, 0]), zoom);
+      const shift = phone.matches ? [0, -sheetH() / 2] : [(panel.offsetLeft + panel.offsetWidth) / 2, 0];
+      const center = map.unproject(map.project([s.lat, s.lon], zoom).subtract(shift), zoom);
       map.flyTo(center, zoom, { duration: reduceMotion ? 0 : 0.8 });
     }
 
@@ -1102,7 +1392,9 @@
 
     function drawTrip(msg) {
       document.querySelectorAll("#stopSeg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === tripCount));
+      ddSync();
       $("tripN").textContent = trip.length || "";
+      $("trip").classList.toggle("nostart", !start);  // phone CSS hides the controls until a start is set
       const ready = tripLegs && !loading;
       const startRow = start
         ? `<li><span></span><i class="num start">${startMark()}</i><div><b>${startKind === "me" ? "My location" : "Dropped pin"}</b></div><button class="rm" data-act="edit">${editStart ? "Cancel" : "Change"}</button></li>`
@@ -1112,7 +1404,7 @@
       if (!dragging) $("stops").innerHTML = startRow + (trip.length
         ? trip.map((i, k) => swapping === i
           ? `<li class="swap" data-i="${i}"><span></span><i class="num">${k + 1}</i><div><b>Tap a store on the map</b><span>to swap out ${esc(stores[i].name)}</span></div><button class="rm" data-swap="${i}">Cancel</button></li>`
-          : `<li data-i="${i}"><span class="grip" aria-label="Drag to reorder"><svg viewBox="0 0 14 12"><path d="M1 2h12M1 6h12M1 10h12"/></svg></span><i class="num">${k + 1}</i><div><b>${esc(stores[i].name)}</b><span>${esc(stores[i].city)}${ready && tripRoad ? ` · ${tripRoad[k].mi.toFixed(1)} mi · ${tripRoad[k].min} min` : ready ? ` · ${tripLegs[k].toFixed(1)} mi` : ""}</span></div><span class="acts"><button class="rm" data-swap="${i}">Swap</button>${trip.length > 1 ? `<button class="rm del" data-del="${i}" aria-label="Remove ${esc(stores[i].name)}">${ICON.x}</button>` : ""}</span></li>`).join("")
+          : `<li data-i="${i}"><span class="grip" aria-label="Drag to reorder"><svg viewBox="0 0 14 12"><path d="M1 2h12M1 6h12M1 10h12"/></svg></span><i class="num">${k + 1}</i><div><b>${esc(stores[i].name)}</b><span>${esc(stores[i].city)}${ready && tripRoad ? ` · ${tripRoad[k].mi.toFixed(1)} mi · ${tripRoad[k].min} min` : ready ? ` · ${tripLegs[k].toFixed(1)} mi` : ""}</span></div><span class="acts"><button class="rm" data-swap="${i}" aria-label="Swap ${esc(stores[i].name)}"><span class="txt">Swap</span><svg class="swi" viewBox="0 0 16 16"><path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3"/></svg></button>${trip.length > 1 ? `<button class="rm del" data-del="${i}" aria-label="Remove ${esc(stores[i].name)}">${ICON.x}</button>` : ""}</span></li>`).join("")
         : start ? `<li class="empty">No stores match.</li>` : "");
 
       // the readouts follow the route on the map, so they change at the same moment it does
@@ -1230,8 +1522,9 @@
     function fitTrip() {
       if (!tripOpen() || !trip.length) return false;
       const panel = $("panel"), left = document.body.classList.contains("closed") ? 30 : panel.offsetLeft + panel.offsetWidth + 20;
-      map.flyToBounds(L.latLngBounds(ptsOf(trip)),
-        { paddingTopLeft: [left + 60, 90], paddingBottomRight: [90, 90], maxZoom: 14, duration: reduceMotion ? 0 : 0.8 });
+      const pad = phone.matches ? { paddingTopLeft: [50, 60], paddingBottomRight: [50, sheetH() + 50] }
+                                : { paddingTopLeft: [left + 60, 90], paddingBottomRight: [90, 90] };
+      map.flyToBounds(L.latLngBounds(ptsOf(trip)), { ...pad, maxZoom: 14, duration: reduceMotion ? 0 : 0.8 });
       return true;
     }
 
@@ -1265,6 +1558,7 @@
       standing();
       drawTrip();
     }
+    function closeBubbles() { map.closePopup(); markers.forEach(m => m.closeTooltip()); }
     // the new store takes the old one's place in the order; the rest of the trip stays put
     function swapTo(j) {
       if (trip.includes(j)) return toast("That one's already on the trip. Tap another store.");
@@ -1272,6 +1566,7 @@
       excluded.add(old); excluded.delete(j);
       if (k >= 0) locked[k] = j; else locked.push(j);
       swapping = null; standing();
+      closeBubbles(); setTimeout(closeBubbles, 0);  // no name bubble stays open after a swap (on touch, Leaflet opens the tapped one again just after this click handler)
       if (at < 0 || loading || !tripLegs) return planTrip();
       const now = trip.slice(); now[at] = j;
       planKey = tripKey(); reorder(now);
@@ -1301,10 +1596,45 @@
       else if (drawn && drawnKey === tripKey()) { trip = drawn.trip.slice(); fitTrip(); drawTrip(); }  // same trip as last time: show it right away
       else { drawn = null; planTrip(); }  // new trip: nothing on the map until it's ready
     }
-    $("tabStores").onclick = () => openTrip(false);
-    $("tabTrip").onclick = () => openTrip(true);
+    // on a phone, tapping either tab while the sheet is small opens it to half
+    $("tabStores").onclick = () => { openTrip(false); if (sheet === "peek") setSheet("half"); };
+    $("tabTrip").onclick = () => { openTrip(true); if (sheet === "peek") setSheet("half"); };
     // fewer stops drops auto stops first; your picked stores only go once nothing else is left
     document.querySelectorAll("#stopSeg button").forEach(b => b.onclick = () => { tripCount = +b.dataset.n; locked.splice(tripCount); planTrip(); });
+    // the phone dropdowns: a menu of the same choices, and picking one presses the same button
+    const KIND_NAME = { all: "All", thrift: "Thrift", clothes: "Clothing", vintage: "Vintage" };
+    function ddSync() {
+      stepSync();
+      $("kindVal").innerHTML = (tripKind === "all" ? "" : `<i class="key ${tripKind}"></i>`) + KIND_NAME[tripKind];
+      document.querySelectorAll("#kindDD .ddmenu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === tripKind));
+    }
+    function closeDD() {
+      document.querySelectorAll(".dd").forEach(d => { d.querySelector(".ddmenu").hidden = true; d.querySelector(".ddbtn").setAttribute("aria-expanded", false); });
+    }
+    document.querySelectorAll(".dd").forEach(d => d.querySelector(".ddbtn").onclick = () => {
+      const open = d.querySelector(".ddmenu").hidden;
+      closeDD();
+      if (open) { d.querySelector(".ddmenu").hidden = false; d.querySelector(".ddbtn").setAttribute("aria-expanded", true); }
+    });
+    // the stops stepper: - and + press the same hidden number button, 1 to 6
+    var stepShown = null;
+    function stepSync() {
+      const val = $("stopVal"), up = tripCount > stepShown;
+      val.textContent = tripCount;
+      $("stopWord").textContent = tripCount === 1 ? " stop" : " stops";
+      $("stopStep").querySelector('[data-d="-1"]').disabled = tripCount <= 1;
+      $("stopStep").querySelector('[data-d="1"]').disabled = tripCount >= 6;
+      if (stepShown !== null && stepShown !== tripCount && !reduceMotion) val.animate([{ opacity: 0, translate: `0 ${up ? 7 : -7}px` }, { opacity: 1, translate: "0 0" }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+      stepShown = tripCount;
+    }
+    document.querySelectorAll(".stepbtn").forEach(b => b.onclick = () => {
+      const n = Math.max(1, Math.min(6, tripCount + +b.dataset.d));
+      if (n !== tripCount) $("stopSeg").querySelector(`[data-n="${n}"]`).click();
+      stepSync();
+    });
+    document.querySelectorAll("#kindDD .ddmenu button").forEach(b => b.onclick = () => { closeDD(); document.querySelector(`.kinds [data-k="${b.dataset.k}"]`).click(); });
+    addEventListener("click", e => { if (!e.target.closest(".dd")) closeDD(); });
+    addEventListener("keydown", e => { if (e.key === "Escape") closeDD(); });
     document.querySelectorAll(".kinds button").forEach(b => b.onclick = () => {
       tripKind = b.dataset.k;
       document.querySelectorAll(".kinds button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1403,6 +1733,16 @@
           return m;
         });
         drawList();
+        // phone: once the stores are in, the sheet rises from the two tabs to half, and the map slides to keep the same spot in view
+        // (after the intro, so you actually see it rise; the contents fade in as they appear)
+        const rise = () => requestAnimationFrame(() => {
+          if (!phone.matches || sheet !== "peek" || tripOpen() || document.body.classList.contains("storeview")) return;
+          const from = sheetH();
+          setSheet("half");
+          map.panBy([0, (sheetH() - from) / 2], { animate: !reduceMotion });
+        });
+        if ($("intro").hidden) rise();
+        else new MutationObserver((_, o) => { if ($("intro").hidden) { o.disconnect(); rise(); } }).observe($("intro"), { attributes: true, attributeFilter: ["hidden"] });
       });
 
     /* ---------- intro, once per visit ---------- */
