@@ -15,17 +15,29 @@
       --orange: #C8642C;
       --brown: #5A3A22;
       --teal: #4E9A97;
-      --denim: #3E5A7A;
       --ink: #1F1A17;
       --ink-2: #4A423C;
-      --ink-3: #7D7268;
+      --ink-3: #6A6057;
       --paper: #F2EBDC;
       --paper-hi: #FAF6EC;
+      --lcd: #C7D3CF;
+      /* darker versions of the bright colors, so text in them is readable */
+      --open: #276966;
+      --star: #8A5F10;
+      --orange-deep: #A8471A;
       --line: 2.5px solid var(--ink);
+      --shadow: 3px 3px 0 var(--ink);
+      --shadow-lg: 4px 4px 0 var(--ink);
+      --radius-sm: 6px;
+      --radius: 8px;
+      --radius-lg: 10px;
       --bar: 72px;
       --bezel: 14px;
       --slide: .45s cubic-bezier(.32,.72,0,1);
     }
+    *, *::before, *::after { box-sizing: border-box; }
+    :focus-visible { outline: 2.5px solid var(--maroon); outline-offset: 2px; }
+    .ic { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     body { margin: 0; font: 13px/1.45 "Space Mono", monospace; color: var(--ink); background: var(--paper); }
     button { font: inherit; color: inherit; }
 
@@ -68,28 +80,32 @@
     /* map credits: tucked behind the (i) button */
     #credit {
       position: fixed; z-index: 1000; right: calc(var(--bezel) + 12px); bottom: calc(var(--bezel) + 12px); width: 26px; height: 26px; padding: 0;
-      border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-hi); color: var(--ink); font: 700 13px "Space Mono", monospace; cursor: pointer;
+      border: 2.5px solid var(--ink); border-radius: 50%; background: var(--paper-hi); color: var(--ink); font: 700 13px "Space Mono", monospace; cursor: pointer;
     }
     .leaflet-control-attribution { display: none; }
-    body.credits .leaflet-control-attribution { display: block; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper-hi); color: var(--ink); font: 11px "Space Mono", monospace; }
+    body.credits .leaflet-control-attribution { display: block; padding: 3px 8px; border: 2.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--paper-hi); color: var(--ink); font: 11px "Space Mono", monospace; }
     .leaflet-control-attribution a { color: var(--ink); text-decoration: underline; }
     .leaflet-top.leaflet-right { top: var(--bezel); right: var(--bezel); }
 
     /* + and - buttons */
-    .leaflet-bar.leaflet-control { border: var(--line); border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); overflow: hidden; }
-    .leaflet-bar a { width: 34px; height: 34px; line-height: 32px; background: var(--paper-hi); color: var(--ink); font: 700 20px/32px "Space Mono", monospace; border-bottom: 2px solid var(--ink); }
-    .leaflet-bar a:last-child { border-bottom: 0; }
-    .leaflet-bar a:hover { background: var(--paper); color: var(--maroon); width: 34px; height: 34px; }
+    .leaflet-bar.leaflet-control { border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    #map .leaflet-bar a { width: 34px; height: 34px; line-height: 32px; background: var(--paper-hi); color: var(--ink); font: 700 20px/32px "Space Mono", monospace; border-bottom: 2.5px solid var(--ink); }
+    #map .leaflet-bar a:last-child { border-bottom: 0; border-radius: 0; }
+    #map .leaflet-bar a:first-child { border-radius: 0; }
+    .leaflet-bar a.gohome { display: grid; place-items: center; }
+    .leaflet-bar a.gohome svg { width: 15px; height: 15px; fill: var(--ink); }
+    .leaflet-bar a.gohome:hover svg { fill: var(--maroon); }
+    #map .leaflet-bar a:hover, #map .leaflet-bar a:focus { background: var(--paper); color: var(--maroon); }
 
     /* little card when you hover a dot */
-    .leaflet-tooltip.card { width: 190px; padding: 8px 10px; border: var(--line); border-radius: 8px; background: var(--paper-hi); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); font: 12px "Space Mono", monospace; white-space: normal; }
+    .leaflet-tooltip.card { width: 190px; padding: 8px 10px; border: var(--line); border-radius: var(--radius); background: var(--paper-hi); box-shadow: var(--shadow); color: var(--ink); font: 12px "Space Mono", monospace; white-space: normal; }
     .leaflet-tooltip.card::before { display: none; }
     .card b, .card small { display: block; }
     .card small { color: var(--ink-3); margin: 2px 0 6px; }
     .status { font-weight: 700; }
-    .status.open { color: #2F7A76; }
+    .status.open { color: var(--open); }
     .status.shut { color: var(--maroon); }
-    .card .status { margin-bottom: 6px; }
+    .hsrc { display: block; font-size: 11px; color: var(--ink-3); }
 
     /* store names when zoomed in close */
     .store-label { width: max-content !important; font: 700 11px "Space Mono", monospace; color: var(--ink); white-space: nowrap; pointer-events: none; text-shadow: -1.5px 0 #F3E7CF, 1.5px 0 #F3E7CF, 0 -1.5px #F3E7CF, 0 1.5px #F3E7CF, 1px 1px #F3E7CF, -1px -1px #F3E7CF; }
@@ -102,12 +118,11 @@
       transition: transform var(--slide), opacity .3s;
     }
     body.closed #panel { transform: translateX(calc(-100% - 32px)); opacity: 0; pointer-events: none; }
-    .panel-head { display: flex; gap: 10px; padding: 16px 18px 10px; }
-    .panel-head .toggle { width: 42px; height: 42px; flex: none; }
+    .panel-head { display: flex; gap: 10px; padding: 14px 18px 10px; }
 
     .toggle, .x {
-      padding: 0; border: var(--line); border-radius: 8px; background: var(--paper-hi);
-      box-shadow: 3px 3px 0 var(--ink); cursor: pointer; display: grid; place-items: center;
+      padding: 0; border: var(--line); border-radius: var(--radius); background: var(--paper-hi);
+      box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center;
       transition: transform 90ms, box-shadow 90ms;
     }
     .toggle { width: 38px; height: 34px; }
@@ -120,19 +135,12 @@
 
     /* search */
     .search { position: relative; display: block; flex: 1; min-width: 0; }
-    .loc {
-      flex: none; width: 34px; height: 34px; padding: 0; border: var(--line); border-radius: 8px; background: var(--paper-hi);
-      box-shadow: 3px 3px 0 var(--ink); cursor: pointer; display: grid; place-items: center; transition: transform 90ms, box-shadow 90ms;
-    }
-    .loc:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-    .loc svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
-    .loc.on { background: var(--teal); }
-    .loc.on svg { fill: var(--ink); }
     .search input {
-      width: 100%; box-sizing: border-box; height: 42px; border: var(--line); border-radius: 8px; padding: 0 12px 0 36px;
-      background: var(--paper-hi); font: 13px "Space Mono", monospace; color: var(--ink); outline: none; box-shadow: 4px 4px 0 var(--ink);
+      width: 100%; box-sizing: border-box; height: 42px; border: var(--line); border-radius: var(--radius); padding: 0 12px 0 36px;
+      background: var(--paper-hi); font: 13px "Space Mono", monospace; color: var(--ink); box-shadow: var(--shadow-lg);
     }
     .search input:focus { background: #fff; }
+    .search input:focus-visible { outline-offset: 0; }
     .search svg { position: absolute; left: 12px; top: 13px; width: 16px; height: 16px; stroke: var(--ink); }
 
     /* three screens that slide like iPhone settings: tiles -> list -> store */
@@ -145,8 +153,8 @@
     /* the three tiles */
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
     .tile {
-      display: grid; justify-items: center; gap: 6px; padding: 14px 6px 12px; border: var(--line); border-radius: 10px;
-      background: var(--paper-hi); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform 90ms, box-shadow 90ms;
+      display: grid; justify-items: center; gap: 6px; padding: 14px 6px 12px; border: var(--line); border-radius: var(--radius-lg);
+      background: var(--paper-hi); box-shadow: var(--shadow-lg); cursor: pointer; transition: transform 90ms, box-shadow 90ms;
     }
     .tile:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
     .tile:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
@@ -155,22 +163,30 @@
     .tile em { font-size: 11px; font-style: normal; color: var(--ink-3); }
     .allbar {
       width: 100%; height: 42px; margin-top: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
-      border: var(--line); border-radius: 10px; background: var(--paper-hi); box-shadow: 4px 4px 0 var(--ink);
+      border: var(--line); border-radius: var(--radius-lg); background: var(--paper-hi); box-shadow: var(--shadow-lg);
       font-weight: 700; cursor: pointer; transition: transform 90ms, box-shadow 90ms;
     }
     .allbar:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
     /* filter chips */
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 18px 10px; }
-    .chip { height: 30px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper-hi); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip { height: 30px; padding: 0 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper-hi); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.filt { display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+    .chip.filt svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+    .chip.filt b { min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--mustard); color: var(--ink); display: grid; place-items: center; font-size: 10px; }
+    .chip.filt b:empty { display: none; }
+    .chip.filt[aria-expanded="true"] { background: var(--paper); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 18px 12px; border-bottom: 2.5px dashed var(--ink); }
+    .rright { display: flex; align-items: center; gap: 10px; }
+    .filters[hidden] { display: none; }
     .chip[aria-pressed="true"], select.chip.on { background: var(--ink); color: var(--paper); }
+    select.chip:disabled { opacity: .45; cursor: not-allowed; }
     select.chip { appearance: none; padding-right: 26px; font-family: inherit; color: var(--ink);
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
       background-position: right 13px center, right 8px center; background-size: 5px 5px; background-repeat: no-repeat; }
 
     /* list of stores */
     .rhead { display: flex; align-items: flex-end; justify-content: space-between; padding: 6px 18px 10px; border-bottom: 2.5px dashed var(--ink); margin-bottom: 4px; }
-    .back { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+    .back { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
     .back:hover { color: var(--maroon); }
     .rhead h2 { margin: 0; font-size: 22px; line-height: 1; text-transform: uppercase; }
     .rhead span { font-weight: 700; }
@@ -178,12 +194,12 @@
     .rows li + li { border-top: 2px dotted rgba(31,26,23,.3); }
     .rows button {
       width: 100%; display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: center; text-align: left;
-      padding: 10px 6px; border: 0; border-radius: 6px; background: none; cursor: pointer;
+      padding: 10px 6px; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
     }
     .rows button:hover { background: rgba(31,26,23,.07); }
-    .rows .dot { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; box-sizing: border-box; background: var(--maroon); }
-    .rows .dot.clothes { background: #E0A526; }
-    .rows .dot.vintage { background: #C8642C; }
+    .rows .dot { width: 12px; height: 12px; border: 2.5px solid var(--ink); border-radius: 50%; box-sizing: border-box; background: var(--maroon); }
+    .rows .dot.clothes { background: var(--stripe-mustard); }
+    .rows .dot.vintage { background: var(--orange); }
     .rows div { min-width: 0; }
     .rows b, .rows small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rows small { font-size: 11.5px; color: var(--ink-3); }
@@ -191,16 +207,16 @@
 
     /* near you */
     .nearhead { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 10px; }
-    .near { margin: 0; font-size: 15px; }
+    .near { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
 
     /* what the dot colors mean */
-    .key { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: #6B3035; }
-    .key.clothes { background: #E0A526; }
-    .key.vintage { background: #C8642C; }
+    .key { display: inline-block; width: 10px; height: 10px; border: 2.5px solid var(--ink); border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--maroon); }
+    .key.clothes { background: var(--stripe-mustard); }
+    .key.vintage { background: var(--orange); }
     .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btns button {
-      height: 40px; border: var(--line); border-radius: 8px; background: var(--paper-hi); font-weight: 700; cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink); transition: transform 90ms, box-shadow 90ms;
+      height: 40px; border: var(--line); border-radius: var(--radius); background: var(--paper-hi); font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow); transition: transform 90ms, box-shadow 90ms;
     }
     .btns button:first-child { background: var(--maroon); color: var(--paper); }
     .btns button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
@@ -210,47 +226,167 @@
     /* your start on the map */
     .me::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(78,154,151,.35); animation: ping 2s ease-out infinite; }
     .me::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--teal); border: 2.5px solid var(--ink); box-sizing: border-box; }
+    .me.arrow::after { display: none; }
+    .me svg { position: absolute; left: 1px; top: 1px; width: 20px; height: 20px; overflow: visible; }
+    .me svg path { fill: var(--teal); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+    /* the same start mark in the trip list and next to Near you: the arrow for your location, a dot for a dropped pin */
+    .si { width: 18px; height: 18px; flex: none; display: grid; place-items: center; }
+    .si svg { width: 16px; height: 16px; overflow: visible; }
+    .si svg path { fill: var(--teal); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+    .si.pin::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); border: var(--line); }
+    .si:empty:not(.pin) { display: none; }
     @keyframes ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(2); opacity: 0; } }
 
-    /* "tap the map" message */
+    /* one message bar at the top of the map */
     #toast {
       position: fixed; z-index: 1002; top: calc(var(--bar) + var(--bezel) + 12px); left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; font-weight: 700;
-      max-width: calc(100vw - 32px); box-sizing: border-box; box-shadow: 3px 3px 0 var(--ink);
+      display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 14px; font-weight: 700;
+      max-width: calc(100vw - 32px); box-shadow: var(--shadow);
     }
-    #toast[hidden] { display: none; }
-    #toast button { height: 30px; padding: 0 10px; border: var(--line); border-radius: 6px; background: var(--paper-hi); font-weight: 700; cursor: pointer; }
+    #toast[hidden], #toastX[hidden] { display: none; }
+    #toast:has(#toastX:not([hidden])) { padding-right: 8px; }
+    #toast button { height: 30px; padding: 0 10px; border: var(--line); border-radius: var(--radius-sm); background: var(--paper-hi); font-weight: 700; cursor: pointer; }
     body.picking .leaflet-container { cursor: crosshair; }
 
     /* store page */
     .shead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 18px 0; }
-    .tag { display: inline-block; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--paper); background: var(--maroon); }
-    .tag.clothes { background: #E0A526; color: var(--ink); }
-    .tag.vintage { background: #C8642C; }
+    .tag { display: inline-block; padding: 3px 8px; border: 2.5px solid var(--ink); border-radius: var(--radius-sm); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--paper); background: var(--maroon); }
+    .tag.clothes { background: var(--stripe-mustard); color: var(--ink); }
+    .tag.vintage { background: var(--orange-deep); }
     .tag.soft { background: var(--paper-hi); color: var(--ink); }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .store h2 { margin: 10px 0 4px; font-size: 20px; line-height: 1.2; }
     .store .addr { color: var(--ink-2); }
     .btn {
-      display: grid; place-items: center; height: 40px; margin-top: 14px; border: var(--line); border-radius: 8px;
-      background: var(--maroon); color: var(--paper); font-weight: 700; text-decoration: none; box-shadow: 3px 3px 0 var(--ink);
+      display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; margin-top: 14px; border: var(--line); border-radius: var(--radius);
+      background: var(--maroon); color: var(--paper); font-weight: 700; text-decoration: none; box-shadow: var(--shadow);
       transition: transform 90ms, box-shadow 90ms;
     }
     .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .srow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .srow .btn { margin-top: 0; }
+    button.btn { width: 100%; font: 700 13px "Space Mono", monospace; cursor: pointer; background: var(--paper-hi); color: var(--ink); }
+    button.btn.on { background: var(--mustard); }
+    .btn.alt { background: var(--paper-hi); color: var(--ink); }
+
+    /* Stores / Trip switch at the top of the panel, and the button rows inside the trip view */
+    .tabs { display: flex; gap: 10px; padding: 16px 18px 0; }
+    .tabs .toggle { width: 42px; height: 42px; flex: none; }
+    .seg { display: flex; border: var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper-hi); }
+    .seg > * { flex: 1; display: grid; place-items: center; height: 32px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 700 11px "Space Mono", monospace; text-transform: uppercase; }
+    .seg > * + * { border-left: var(--line); }
+    .seg button { cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    /* the slim start picker under Change */
+    .pickstart { box-shadow: var(--shadow); }
+    .trip-line { transition: opacity .25s; }
+    body.editing-start .trip-line { opacity: 0; }
+    .pickstart button { display: flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s; }
+    .pickstart button:hover { background: var(--paper); }
+    .pickstart svg { width: 12px; height: 12px; fill: var(--teal); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+    .pickstart i { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); border: 2px solid var(--ink); }
+    .seg span { flex: none; padding: 0 10px; font-size: 10px; letter-spacing: .08em; }
+    .tabs .seg { flex: 1; box-shadow: var(--shadow-lg); }
+    .tabs .seg button { height: 37px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+    .tabs .seg b { min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: var(--radius-sm); background: var(--mustard); color: var(--ink); display: grid; place-items: center; font-size: 11px; }
+    .tabs .seg b:empty { display: none; }
+
+    /* the trip view takes the place of the search, chips, and store screens */
+    #trip { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    body.tripmode #trip { display: flex; }
+    body.tripmode .panel-head, body.tripmode .views { display: none; }
+    .auto { flex: none; display: grid; gap: 10px; margin: 16px 18px 6px; }
+    #trip .stops { list-style: none; margin: 0; padding: 6px 18px; overflow-y: auto; flex: 1; min-height: 0; }
+    #trip .stops li { display: grid; grid-template-columns: 16px 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 4px; background: var(--paper); }
+    #trip .grip { width: 16px; height: 28px; cursor: grab; touch-action: none; display: grid; place-items: center; color: var(--ink-3); }
+    #trip .grip svg { width: 14px; height: 12px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    #trip .grip:hover { color: var(--ink); }
+    /* the row you drag floats above the list, and a dashed gap shows where it will land */
+    #trip .stops li.drag { z-index: 5; box-sizing: border-box; background: var(--paper-hi); border: 2.5px solid var(--ink) !important; border-radius: var(--radius); box-shadow: 5px 7px 0 var(--ink); cursor: grabbing; transition: box-shadow .16s; }
+    #trip .stops li.drag.settle { box-shadow: 0 0 0 var(--ink); }
+    #trip .stops li.ph { padding: 0; box-sizing: border-box; border: 2px dashed var(--ink-3) !important; border-radius: var(--radius); background: rgba(224,165,38,.16); }
+    body.dragging, body.dragging * { cursor: grabbing !important; }
+    #trip .stops li + li { border-top: 2px dotted rgba(31,26,23,.3); }
+    #trip .stops li > div { min-width: 0; }
+    #trip .stops b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #trip .stops li > div > span { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .num { width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: var(--radius-sm); display: grid; place-items: center; font: 700 13px/1 "Space Mono", monospace; font-style: normal; background: var(--maroon); color: var(--paper); }
+    .num.start { background: var(--paper-hi); }
+    #trip .rm, .nearhead .rm { border: 0; background: none; cursor: pointer; font-weight: 700; font-size: 11px; color: var(--ink-3); padding: 4px; }
+    #trip .rm:hover, .nearhead .rm:hover { color: var(--maroon); }
+    .nearhead .rm[hidden] { display: none; }
+    #trip .acts { display: flex; align-items: center; gap: 2px; }
+    #trip .rm.del { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; }
+    #trip .rm.del svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+    #trip .stops li.swap { background: var(--paper-hi); box-shadow: inset 4px 0 0 var(--maroon); }
+    #trip li.empty { display: block; color: var(--ink-2); }
+    #trip li.empty .btns { margin-top: 12px; }
+    #trip .tf { flex: none; padding: 12px 18px 16px; border-top: var(--line); background: var(--paper-hi); display: grid; gap: 10px; }
+    .lcdbox { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px; border: var(--line); border-radius: var(--radius); background: var(--lcd); box-shadow: inset 2px 2px 0 rgba(31,26,23,.18); }
+    .lcdbox span { font-weight: 700; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .lcdbox b { font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .lcdbox b.long { font-size: 22px; }
+    #trip .go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: var(--radius); border: var(--line); background: var(--maroon); color: var(--paper); font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+    #trip .go[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+    #trip .tf .note { margin: 0; font-size: 11px; }
+    #trip .tf .note:empty { display: none; }
+    .lcds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lcdbox b small { font-size: 13px; margin-left: 3px; }
+
+    /* store dots on the map */
+    .spot i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); cursor: pointer;
+      transition: left .15s, top .15s, width .15s, height .15s, border-width .15s, opacity .2s; }
+    /* invisible ring around each dot so you don't have to hit it exactly (about 24px across; close stores still split the gap) */
+    .spot i::before { content: ""; position: absolute; inset: -8.5px; border-radius: 50%; }
+    .spot.dim i { opacity: .2; }
+    .spot.on i { left: -11px; top: -11px; width: 22px; height: 22px; border-width: 3.5px; }
+    /* trip stops on the map: a callout bubble with the number, name, and drive time, pointing at a ring on the store */
+    .stop-pin { pointer-events: none; font-family: "Space Mono", monospace; }
+    .stop-pin .ring { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--paper-hi); border: 3px solid var(--ink); }
+    .stop-pin .bub { position: absolute; left: 0; top: -15px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px;
+      padding: 5px 10px 5px 5px; max-width: 230px; box-sizing: border-box; white-space: nowrap; color: var(--ink);
+      background: var(--paper-hi); border: 2.5px solid var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow); transform-origin: 50% 100%; }
+    .stop-pin .bub::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: var(--paper-hi);
+      border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+    .stop-pin.below .bub { top: 15px; transform: translate(-50%, 0); transform-origin: 50% 0; }
+    .stop-pin.pop .bub { animation: pop .32s cubic-bezier(.3,1.4,.5,1) backwards; }
+    @keyframes pop { from { opacity: 0; scale: .6; } }
+    .trip-line, .stop-pin { transition: opacity .25s; }
+    #map.routing .trip-line, #map.routing .stop-pin { opacity: .35; }
+    #trip .lcdbox b { transition: opacity .25s; }
+    #trip.busy .lcdbox b { opacity: .4; }
+    .stop-pin.below .bub::after { bottom: auto; top: -7px; border: 0; border-left: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); }
+    .stop-pin.right .bub { left: 15px; top: 0; transform: translate(0, -50%); transform-origin: 0 50%; }
+    .stop-pin.left .bub { left: -15px; top: 0; transform: translate(-100%, -50%); transform-origin: 100% 50%; }
+    .stop-pin.right .bub::after { left: -7px; top: 50%; bottom: auto; border: 0; border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateY(-50%) rotate(45deg); }
+    .stop-pin.left .bub::after { left: auto; right: -7px; top: 50%; bottom: auto; border: 0; border-right: 2.5px solid var(--ink); border-top: 2.5px solid var(--ink); transform: translateY(-50%) rotate(45deg); }
+    .stop-pin .bub div { min-width: 0; }
+    /* bubbles are clickable like the dots; zoomed far out they shrink to just the number */
+    .stop-pin .bub, .stop-pin .ring { pointer-events: auto; cursor: pointer; }
+    #map.mini .stop-pin .bub { padding: 4px; }
+    #map.mini .stop-pin .bub > div { display: none; }
+    #map.mini .stop-pin:hover .bub { padding: 5px 10px 5px 5px; }
+    #map.mini .stop-pin:hover .bub > div { display: block; }
+    .stop-pin .num { width: 24px; height: 24px; font-size: 12px; flex: none; }
+    .stop-pin b { display: block; font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+    .stop-pin small { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
     .score {
-      display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; padding: 12px 14px; border: var(--line); border-radius: 10px;
-      background: var(--paper-hi); box-shadow: 4px 4px 0 var(--ink);
+      display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; padding: 12px 14px; border: var(--line); border-radius: var(--radius-lg);
+      background: var(--paper-hi); box-shadow: var(--shadow-lg);
     }
     .score b { font-size: 34px; line-height: 1; }
-    .score .stars { color: var(--mustard); font-size: 16px; letter-spacing: 2px; }
+    .stars { display: inline-flex; gap: 2px; flex: none; }
+    .stars svg { width: 14px; height: 14px; fill: none; stroke: var(--star); stroke-width: 1.6; stroke-linejoin: round; }
+    .stars svg.on { fill: var(--star); }
+    .score .stars svg { width: 16px; height: 16px; }
     .score small { display: block; color: var(--ink-3); }
     .note { color: var(--ink-3); margin: 18px 0; }
-    .review { margin: 0 0 12px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper-hi); cursor: pointer; }
-    .review header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-weight: 700; }
-    .review header span { color: var(--mustard); letter-spacing: 1px; white-space: nowrap; }
+    .review { margin: 0 0 12px; padding: 12px 14px; border: var(--line); border-radius: var(--radius-lg); background: var(--paper-hi); box-shadow: var(--shadow); }
+    .review header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 700; }
     .review p { margin: 0; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     .review.open p { -webkit-line-clamp: unset; }
-    .more { display: inline-block; margin-top: 4px; color: var(--maroon); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .rmore { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--maroon); font: 700 12px "Space Mono", monospace; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .rmore[hidden] { display: none; }
 
     /* intro: radial wipe, needle settles, logo flies into the top bar */
     @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -280,44 +416,46 @@
   <div id="map"></div>
 
   <aside id="panel" class="win">
+    <div class="tabs">
+      <div class="seg"><button id="tabStores" aria-pressed="true">Stores</button><button id="tabTrip" aria-pressed="false">Trip <b id="tripN"></b></button></div>
+      <button class="toggle" id="close" aria-label="Hide sidebar">
+        <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14M4.5 7h1.5M4.5 10h1.5"/></svg>
+      </button>
+    </div>
     <div class="panel-head">
       <label class="search">
         <svg viewBox="0 0 16 16" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
         <input id="q" type="search" placeholder="Search stores" autocomplete="off">
       </label>
-      <button class="toggle" id="close" aria-label="Hide sidebar">
-        <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14M4.5 7h1.5M4.5 10h1.5"/></svg>
-      </button>
     </div>
-    <div class="chips">
-      <button class="chip" data-own="independent" aria-pressed="false">Local</button>
-      <button class="chip" data-own="chain" aria-pressed="false">Chain</button>
-      <button class="chip" data-tag="charity" aria-pressed="false">Charity</button>
-      <button class="chip" data-tag="consignment" aria-pressed="false">Consignment</button>
-      <select class="chip" id="maxDist" aria-label="Distance">
-        <option value="">Any distance</option><option value="5">Within 5 mi</option>
-        <option value="10">Within 10 mi</option><option value="20">Within 20 mi</option>
-      </select>
-    </div>
-
     <div class="views">
       <div class="view" id="vBrowse">
         <div class="scroll">
           <div class="tiles">
-            <button class="tile" data-kind="thrift"><img src="img/cats/thrift.png" alt=""><b>Thrift stores</b><em><i class="key thrift"></i><span id="n_thrift"></span></em></button>
-            <button class="tile" data-kind="clothes"><img src="img/cats/clothes.png" alt=""><b>Clothes</b><em><i class="key clothes"></i><span id="n_clothes"></span></em></button>
+            <button class="tile" data-kind="thrift"><img src="img/cats/thrift.png" alt=""><b>Thrift</b><em><i class="key thrift"></i><span id="n_thrift"></span></em></button>
+            <button class="tile" data-kind="clothes"><img src="img/cats/clothes.png" alt=""><b>Clothing</b><em><i class="key clothes"></i><span id="n_clothes"></span></em></button>
             <button class="tile" data-kind="vintage"><img src="img/cats/vintage.png" alt=""><b>Vintage</b><em><i class="key vintage"></i><span id="n_vintage"></span></em></button>
           </div>
           <button class="allbar" data-kind="all"><span>All stores</span><span id="nAll"></span></button>
-          <div class="nearhead"><h3 class="near">Near you</h3><button class="loc" id="loc" aria-label="Use my location"><svg viewBox="0 0 18 18"><path d="M15.5 2.5 2.5 8l6 1.5L10 15.5z"/></svg></button></div>
+          <div class="nearhead"><h3 class="near"><i class="si" id="nearIcon"></i>Near you</h3><button class="rm" id="loc">Change</button></div>
           <div id="nearBox"></div>
         </div>
       </div>
 
       <div class="view right" id="vList">
         <div class="rhead">
-          <div><button class="back" id="back">◀ Back</button><h2 id="title"></h2></div>
-          <span id="count"></span>
+          <div><button class="back" id="back"><svg class="ic" viewBox="0 0 12 12"><path d="M8 2 4 6l4 4"/></svg>Back</button><h2 id="title"></h2></div>
+          <div class="rright"><span id="count"></span><button class="chip filt" id="filterBtn" aria-expanded="false"><svg viewBox="0 0 14 14"><path d="M1 2h12L8.5 7.5V12l-3-1.5v-3z"/></svg>Filter<b id="filterN"></b></button></div>
+        </div>
+        <div class="filters" id="filterBox" hidden>
+        <button class="chip" data-own="independent" aria-pressed="false">Local</button>
+        <button class="chip" data-own="chain" aria-pressed="false">Chain</button>
+        <button class="chip" data-tag="charity" aria-pressed="false">Charity</button>
+        <button class="chip" data-tag="consignment" aria-pressed="false">Consignment</button>
+        <select class="chip" id="maxDist" aria-label="Distance">
+          <option value="">Any distance</option><option value="5">Within 5 mi</option>
+          <option value="10">Within 10 mi</option><option value="20">Within 20 mi</option>
+        </select>
         </div>
         <div class="scroll"><ul class="rows" id="list"></ul></div>
       </div>
@@ -332,12 +470,28 @@
           <div class="addr" id="sAddr"></div>
           <div class="dist" id="sDist"></div>
           <div id="sHours"></div>
-          <a class="btn" id="sDir" target="_blank" rel="noopener">Directions</a>
+          <div class="srow"><a class="btn" id="sDir" target="_blank" rel="noopener">Directions</a><button class="btn" id="sAdd">Add to trip</button></div>
           <div id="sReviews"></div>
         </div>
       </div>
     </div>
+    <section id="trip" aria-label="Your trip">
+      <div class="auto">
+        <div class="seg" id="stopSeg" role="group" aria-label="Number of stops"><span>Stops</span><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="false">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button><button data-n="6" aria-pressed="false">6</button></div>
+        <div class="seg kinds" role="group" aria-label="Kind of store">
+          <button data-k="all" aria-pressed="true">All</button><button data-k="thrift" aria-pressed="false">Thrift</button>
+          <button data-k="clothes" aria-pressed="false">Clothing</button><button data-k="vintage" aria-pressed="false">Vintage</button>
+        </div>
+      </div>
+      <ol class="stops" id="stops"></ol>
+      <div class="tf">
+        <div class="lcds"><div class="lcdbox"><span>Miles</span><b id="tripMiles">--</b></div><div class="lcdbox"><span>Time</span><b id="tripTime">--</b></div></div>
+        <a class="go" id="go" role="button" aria-disabled="true">Open route in Google Maps<svg class="ic" viewBox="0 0 12 12"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></a>
+        <p class="note" id="tripNote"></p>
+      </div>
+    </section>
   </aside>
+
 
   <div id="toast" class="win" hidden><span id="toastMsg"></span><button id="toastX">Cancel</button></div>
 
@@ -358,11 +512,16 @@
     document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     document.addEventListener("gesturestart", e => e.preventDefault());
 
-    const map = L.map("map", { zoomControl: false }).setView([37.2707, -76.7075], 10);
-    L.control.zoom({ position: "topright" }).addTo(map);
+    const map = L.map("map", { zoomControl: false, zoomSnap: 0.5, wheelPxPerZoomLevel: 160, wheelDebounceTime: 60 }).setView([37.2707, -76.7075], 10);
+    const zoomBox = L.control.zoom({ position: "topright" }).addTo(map).getContainer();
+    const homeBtn = L.DomUtil.create("a", "gohome", zoomBox);
+    homeBtn.href = "#"; homeBtn.setAttribute("role", "button"); homeBtn.title = "Go to my location"; homeBtn.setAttribute("aria-label", "Go to my location");
+    homeBtn.innerHTML = `<svg viewBox="0 0 18 18"><path d="M15.5 2.5 2.5 8l6 1.5L10 15.5z"/></svg>`;
+    L.DomEvent.disableClickPropagation(homeBtn);
+    L.DomEvent.on(homeBtn, "click", e => { L.DomEvent.preventDefault(e); goHome(); });
 
     // credits show when the map opens, then tuck behind the (i) after 5 seconds or the first time you move the map
-    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank">Leaflet</a>');
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     const creditBtn = document.getElementById("credit");
     function showCredits(on) {
       document.body.classList.toggle("credits", on);
@@ -374,7 +533,7 @@
     creditBtn.onclick = () => showCredits(!document.body.classList.contains("credits"));
 
     /* ---------- the map style: free OpenFreeMap tiles, recolored to match the site ---------- */
-    const ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+    const ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     const MAP_COLORS = [
       [/^background$/, "background-color", "#F3E7CF"],
       [/^water$/, "fill-color", "#8FC7C2"],
@@ -390,6 +549,7 @@
     ];
     const MAP_HIDE = /^(ne2_shaded|boundary|railway|aeroway|airport|road_shield|highway-shield|road_area_pier|road_pier|label_country|landcover_(ice|glacier))/;
 
+    let routeGL = null;  // the route is drawn inside the base map, so it stays sharp while zooming
     fetch("https://tiles.openfreemap.org/styles/positron")
       .then(r => r.json())
       .then(style => {
@@ -399,27 +559,49 @@
           MAP_COLORS.forEach(([match, prop, color]) => { if (match.test(l.id)) l.paint[prop] = color; });
           if (l.type === "symbol") { l.paint["text-color"] = "#5A3A22"; l.paint["text-halo-color"] = "#F3E7CF"; l.paint["text-halo-width"] = 1.6; }
         });
-        L.maplibreGL({ style, attribution: ATTRIBUTION }).addTo(map);
+        // street names go in their own layer above the route line, so the route never covers them
+        const labels = { ...style, layers: style.layers.filter(l => l.type === "symbol") };
+        style.layers = style.layers.filter(l => l.type !== "symbol");
+        const gl = L.maplibreGL({ style, attribution: ATTRIBUTION }).addTo(map).getMaplibreMap();
+        gl.once("load", () => {
+          gl.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+          const line = { type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
+            paint: { "line-color": "#6B3035", "line-width": 6, "line-opacity-transition": { duration: 250 } } };
+          gl.addLayer({ ...line, id: "route", filter: ["!", ["get", "dash"]] });
+          gl.addLayer({ ...line, id: "route-dash", filter: ["get", "dash"], layout: { "line-join": "round" }, paint: { ...line.paint, "line-dasharray": [1, 1.4] } });
+          routeGL = gl; drawRoute(); setLoading(loading);
+        });
+        const pane = map.createPane("labels");
+        pane.style.zIndex = 450; pane.style.pointerEvents = "none";  // above the route (400), below dots and bubbles (600)
+        L.maplibreGL({ style: labels, pane: "labels" }).addTo(map);
       })
       .catch(() => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors" }).addTo(map));
 
     // sidebar hide / show
-    $("close").onclick = () => document.body.classList.add("closed");
-    $("open").onclick = () => document.body.classList.remove("closed");
+    $("close").onclick = () => { document.body.classList.add("closed"); if (tripShown() && drawn) fitTrip(); };
+    $("open").onclick = () => { document.body.classList.remove("closed"); if (tripShown() && drawn) fitTrip(); };
 
+    // safe to drop into HTML, quotes included
     function esc(t) {
-      const d = document.createElement("div");
-      d.textContent = t ?? "";
-      return d.innerHTML;
+      return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     }
+    const ICON = {
+      arrow: `<svg class="ic" viewBox="0 0 12 12"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg>`,
+      check: `<svg class="ic" viewBox="0 0 12 12"><path d="M2 6.5 5 9.5 10 3"/></svg>`,
+      x: `<svg class="ic" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1 1 9"/></svg>`,
+      me: `<svg viewBox="0 0 20 20"><path d="M10 1.5 17.5 18 10 13.8 2.5 18Z"/></svg>`,
+    };
+    // the start mark: an arrow for your location, a dot for a dropped pin
+    const PICK_START = `<div class="seg pickstart"><button data-act="locate">${ICON.me}My location</button><button data-act="pick"><i></i>Pick on map</button></div>`;
+    const startMark = () => startKind === "me" ? `<i class="si">${ICON.me}</i>` : `<i class="si pin"></i>`;
 
     // Caroline's tags decide the box: vintage first, then consignment or clothing stores, everything else is a thrift store
-    const KINDS = { thrift: "Thrift stores", clothes: "Clothes", vintage: "Vintage" };
-    const PIN = { thrift: "#6B3035", clothes: "#E0A526", vintage: "#C8642C" };
+    const KINDS = { thrift: "Thrift", clothes: "Clothing", vintage: "Vintage" };
+    const PIN = { thrift: "var(--maroon)", clothes: "var(--stripe-mustard)", vintage: "var(--orange)" };
     const has = (s, tag) => (s.tags || "").split("|").includes(tag);
     const kindOf = s => has(s, "vintage") ? "vintage"
       : has(s, "consignment") || s.category === "second_hand_clothing_store" ? "clothes" : "thrift";
-    const titles = { all: "All stores", ...KINDS };
+    const titles = { all: "All stores", thrift: "Thrift stores", clothes: "Clothing stores", vintage: "Vintage stores" };
     // what the shopper wants: the same three inputs as Caroline's recommend_stores()
     const want = { ownership: new Set(), tags: new Set(), maxDist: null };
     let stores = [], markers = [], kind = null, query = "", selected = null;
@@ -457,13 +639,11 @@
 
     /* ---------- which screen the sidebar shows ---------- */
     const screens = ["vBrowse", "vList", "vStore"];
-    let screen = 0, before = 0;
     function show(n) {
       screens.forEach((id, i) => {
         $(id).classList.toggle("left", i < n);
         $(id).classList.toggle("right", i > n);
       });
-      screen = n;
     }
 
     /* ---------- list ---------- */
@@ -488,7 +668,8 @@
       let html = "", n = 0;
       order.forEach(i => {
         const s = stores[i], ok = !active || matches(s);
-        if (i !== selected) markers[i].setStyle({ opacity: ok ? 1 : 0.2, fillOpacity: ok ? 1 : 0.2 });
+        const lit = ok && !(tripShown() && swapping === null && !trip.includes(i));  // during a trip only its stops stay bright, unless you're picking a swap
+        if (i !== selected) markers[i].getElement()?.classList.toggle("dim", !lit);
         if (active && ok) {
           n++;
           html += `<li><button data-i="${i}"><i class="dot ${kindOf(s)}"></i>` +
@@ -500,22 +681,39 @@
       $("count").textContent = n;
       for (const k in KINDS) $("n_" + k).textContent = stores.filter(s => kindOf(s) === k && passes(s)).length;
       $("nAll").textContent = stores.filter(passes).length;
+      $("filterN").textContent = (want.ownership.size + want.tags.size + (want.maxDist !== null)) || "";
+      $("maxDist").disabled = !start;
+      $("maxDist").title = start ? "" : "Set a start first";
       drawNear();
       drawLabels();
     }
 
+    let editStart = false;  // Change (in Near you or the trip) swaps in the start choices and hides the route until you pick or cancel
+    function setEdit(on) {
+      editStart = on;
+      document.body.classList.toggle("editing-start", on);
+      routeFade();
+      drawNear();
+      if (tripOpen()) drawTrip();
+    }
     function drawNear() {
-      $("nearBox").innerHTML = start
+      $("nearBox").innerHTML = start && !editStart
         ? `<ul class="rows">${order.filter(i => passes(stores[i])).slice(0, 5).map(i => `<li><button data-i="${i}"><i class="dot ${kindOf(stores[i])}"></i><div><b>${esc(stores[i].name)}</b><small>${esc(stores[i].city)}</small></div><em>${dist(i).toFixed(1)} mi</em></button></li>`).join("")}</ul>`
-        + `<button class="reset" data-act="reset">Change start</button>`
+        : start ? PICK_START
         : `<div class="btns"><button data-act="locate">Use my location</button><button data-act="pick">Pick on map</button></div>`;
-      $("loc").classList.toggle("on", startKind === "me");
+      $("loc").hidden = !start;
+      $("loc").textContent = editStart ? "Cancel" : "Change";
+      $("nearIcon").outerHTML = start ? startMark().replace('class="si', 'id="nearIcon" class="si') : `<i class="si" id="nearIcon"></i>`;
     }
 
     function showList(k) { kind = k; drawList(); show(1); }
 
     document.querySelectorAll(".tile, .allbar").forEach(t => t.onclick = () => showList(t.dataset.kind));
-    document.querySelectorAll("button.chip").forEach(c => c.onclick = () => {
+    $("filterBtn").onclick = () => {
+      const box = $("filterBox"); box.hidden = !box.hidden;
+      $("filterBtn").setAttribute("aria-expanded", !box.hidden);
+    };
+    document.querySelectorAll(".filters button.chip").forEach(c => c.onclick = () => {
       const set = c.dataset.own ? want.ownership : want.tags, v = c.dataset.own || c.dataset.tag, on = !set.has(v);
       if (on) set.add(v); else set.delete(v);
       c.setAttribute("aria-pressed", on);
@@ -524,10 +722,16 @@
     $("maxDist").onchange = e => {
       want.maxDist = e.target.value ? +e.target.value : null;
       e.target.classList.toggle("on", want.maxDist !== null);
-      if (want.maxDist !== null && !start) locate();  // distance needs a start point first
       drawList();
     };
-    $("back").onclick = () => { kind = null; query = ""; $("q").value = ""; drawList(); show(0); };
+    function resetFilters() {
+      want.ownership.clear(); want.tags.clear(); want.maxDist = null;
+      document.querySelectorAll(".filters button.chip").forEach(c => c.setAttribute("aria-pressed", false));
+      $("maxDist").value = ""; $("maxDist").classList.remove("on");
+      $("filterBox").hidden = true; $("filterBtn").setAttribute("aria-expanded", false);
+      kind = null; query = ""; $("q").value = "";
+    }
+    $("back").onclick = () => { resetFilters(); drawList(); show(0); };
     $("q").addEventListener("input", e => {
       query = e.target.value.trim().toLowerCase();
       if (query) { deselect(); showList(kind || "all"); } else drawList();
@@ -543,31 +747,50 @@
       if (!a) return;
       if (a.dataset.act === "locate") locate();
       else if (a.dataset.act === "pick") pick(true);
-      else clearStart();
+      else setEdit(false);
     });
 
     /* ---------- where you start: your location, or a spot you tap on the map ---------- */
     function setStart(lat, lon, how) {
-      start = [lat, lon]; startKind = how;
-      if (!startDot) startDot = L.marker(start, { icon: L.divIcon({ className: "me", iconSize: [22, 22] }), interactive: false }).addTo(map);
-      else startDot.setLatLng(start);
+      start = [lat, lon]; startKind = how; editStart = false;
+      document.body.classList.remove("editing-start"); routeFade();
+      // your location is an arrow, a spot you tapped stays a dot
+      const icon = L.divIcon({ className: how === "me" ? "me arrow" : "me", iconSize: [22, 22], html: how === "me" ? ICON.me : "" });
+      if (!startDot) startDot = L.marker(start, { icon, interactive: false }).addTo(map);
+      else startDot.setLatLng(start).setIcon(icon);
+      pick(false);
       sortStores(); drawList();
       if (selected !== null) showDistance(stores[selected]);
+      if (tripLive()) planTrip();
     }
 
-    function clearStart() {
-      start = null; startKind = null;
-      if (startDot) { startDot.remove(); startDot = null; }
-      sortStores(); drawList();
-      if (selected !== null) showDistance(stores[selected]);
+    /* ---------- the message bar: a standing prompt with Cancel while you're picking, or a short note that clears itself ---------- */
+    const isPicking = () => document.body.classList.contains("picking");
+    function showBar(msg, cancel) {
+      $("toastMsg").textContent = msg;
+      $("toastX").hidden = !cancel;
+      $("toast").hidden = false;
+    }
+    function standing() {
+      clearTimeout(toast.t);
+      if (isPicking()) showBar("Tap the map to set your start", true);
+      else if (swapping !== null) showBar("Tap a store on the map, or find one in Stores", true);
+      else $("toast").hidden = true;
+    }
+    function toast(msg) {
+      clearTimeout(toast.t);
+      showBar(msg, isPicking() || swapping !== null);
+      toast.t = setTimeout(standing, 3500);
     }
 
-    function pick(on, msg) {
+    function pick(on) {
       document.body.classList.toggle("picking", on);
-      $("toast").hidden = !on;
-      $("toastMsg").textContent = msg || "Tap the map to set your start";
+      standing();
     }
-    $("toastX").onclick = () => pick(false);
+    $("toastX").onclick = () => {
+      document.body.classList.remove("picking");
+      swapping !== null ? endSwap() : standing();
+    };
     map.on("click", e => {
       if (!document.body.classList.contains("picking")) return;
       setStart(e.latlng.lat, e.latlng.lng, "map");
@@ -575,21 +798,42 @@
     });
 
     function locate() {
-      if (!navigator.geolocation) return pick(true, "Location's off. Tap the map instead.");
+      const off = () => { pick(true); toast("Couldn't get your location. Tap the map instead."); };
+      if (!navigator.geolocation) return off();
       navigator.geolocation.getCurrentPosition(p => {
         const here = [p.coords.latitude, p.coords.longitude];
-        if (miles(here, [37.2707, -76.7075]) > 45) return pick(true, "You're too far away. Tap the map instead.");
+        if (miles(here, [37.2707, -76.7075]) > 45) { pick(true); return toast("You're too far from Williamsburg. Tap the map instead."); }
+        // already starting here: just close the picker, nothing moves
+        if (startKind === "me" && miles(here, start) < 0.05) return setEdit(false);
         setStart(here[0], here[1], "me");
-        map.flyTo(here, 12, { duration: reduceMotion ? 0 : 0.8 });
-      }, () => pick(true, "Location's off. Tap the map instead."), { timeout: 8000, maximumAge: 300000 });
+        // the trip refits itself once the new route is in; otherwise glide over without the zoom-out arc
+        if (!tripOpen()) map.setView(here, Math.max(map.getZoom(), 12), { animate: !reduceMotion });
+      }, off, { timeout: 8000, maximumAge: 300000 });
     }
-    $("loc").onclick = locate;
+    $("loc").onclick = () => setEdit(!editStart);
+    // the arrow under the zoom buttons: back to where you are. A start you picked on the map stays as it is
+    let homeBusy = false;  // extra clicks while it's flying or waiting on GPS do nothing
+    map.on("moveend", () => { if (homeBusy === "fly") homeBusy = false; });
+    function goHome() {
+      if (homeBusy) return;
+      const fly = at => {
+        const z = Math.max(map.getZoom(), 13);
+        if (map.getZoom() >= 13 && map.latLngToContainerPoint(at).distanceTo(map.getSize().divideBy(2)) < 20) { homeBusy = false; return; }  // already there
+        homeBusy = "fly"; map.flyTo(at, z, { duration: reduceMotion ? 0 : 0.8 });
+      };
+      if (!start) return locate();
+      if (startKind === "me") return fly(start);
+      if (!navigator.geolocation) return toast("Couldn't get your location.");
+      homeBusy = "gps";
+      navigator.geolocation.getCurrentPosition(p => fly([p.coords.latitude, p.coords.longitude]),
+        () => { homeBusy = false; toast("Couldn't get your location."); }, { timeout: 8000, maximumAge: 60000 });
+    }
 
     /* ---------- store page ---------- */
     function markerStyle(i, on) {
-      const m = markers[i];
-      m.setStyle(on ? { radius: 11, weight: 3.5, opacity: 1, fillOpacity: 1 } : { radius: 6, weight: 2.5 });
-      if (on) m.bringToFront();
+      const m = markers[i], el = m.getElement();
+      if (el) { el.classList.toggle("on", on); if (on) el.classList.remove("dim"); }
+      m.setZIndexOffset(on ? 900 : 0);
     }
 
     function deselect() {
@@ -597,11 +841,14 @@
       selected = null;
     }
 
+    let mapBefore = null;  // where the map was before you opened a store, so X can take you back there
     function select(i) {
+      if (selected === null) mapBefore = { center: map.getCenter(), zoom: map.getZoom() };
       deselect();
       selected = i;
       const s = stores[i];
       markerStyle(i, true);
+      openTrip(false);
       document.body.classList.remove("closed");
 
       $("sTags").innerHTML = tagPills(s);
@@ -609,20 +856,21 @@
       $("sName").textContent = s.name;
       $("sAddr").textContent = `${s.address}, ${s.city}`;
       showDistance(s);
+      syncAdd();
       $("vStore").querySelector(".scroll").scrollTop = 0;
       showReviews(s);
 
-      if (screen !== 2) before = screen;
       show(2);
 
       // fly so the store lands in the middle of the map you can see, not under the sidebar
-      const zoom = Math.max(map.getZoom(), 13);
-      const shift = $("panel").getBoundingClientRect().right / 2;
+      // (offsetLeft/Width ignore the slide-in transform, so this is right even while the panel is still moving)
+      const zoom = Math.max(map.getZoom(), 13), panel = $("panel");
+      const shift = (panel.offsetLeft + panel.offsetWidth) / 2;
       const center = map.unproject(map.project([s.lat, s.lon], zoom).subtract([shift, 0]), zoom);
       map.flyTo(center, zoom, { duration: reduceMotion ? 0 : 0.8 });
     }
 
-      function showDistance(s) {
+    function showDistance(s) {
       const i = stores.indexOf(s);
       $("sDist").textContent = start ? `${dist(i).toFixed(1)} mi away` : "";
       $("sDir").href = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}` + (start ? `&origin=${start[0]},${start[1]}` : "");
@@ -630,15 +878,22 @@
 
     $("sClose").onclick = () => {
       deselect();
-      kind = null; query = ""; $("q").value = "";
+      resetFilters();
       drawList();
       show(0);
-      map.flyTo([37.2707, -76.7075], 10, { duration: reduceMotion ? 0 : 0.8 });
+      const back = mapBefore || { center: [37.2707, -76.7075], zoom: 10 };
+      mapBefore = null;
+      map.flyTo(back.center, back.zoom, { duration: reduceMotion ? 0 : 0.8 });
     };
 
     /* ---------- reviews ---------- */
     const reviewCache = {};
-    const stars = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+    const STAR = "M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z";
+    function stars(n) {
+      const k = Math.round(n);
+      return `<span class="stars" role="img" aria-label="${k} out of 5 stars">` +
+        [1, 2, 3, 4, 5].map(j => `<svg viewBox="0 0 20 20"${j <= k ? ' class="on"' : ""}><path d="${STAR}"/></svg>`).join("") + `</span>`;
+    }
 
     function showReviews(s) {
       const box = $("sReviews");
@@ -646,13 +901,13 @@
       if (reviewCache[s.google_id]) { renderReviews(reviewCache[s.google_id]); return; }
       box.innerHTML = `<p class="note">Loading reviews...</p>`;
       const id = s.google_id;
-      fetch(`/api/reviews?id=${id}`)
+      fetch(`/api/reviews?id=${encodeURIComponent(id)}`)
         .then(r => r.json())
         .then(d => {
           if (d.error) throw d.error;
           reviewCache[id] = d;
           // keep Google's hours so reopening this store shows them right away
-          if (d.hours && d.hours.length) stores.filter(x => x.google_id === id).forEach(x => x.hours = d.hours);
+          if (d.hours && d.hours.length) stores.filter(x => x.google_id === id).forEach(x => { x.hours = d.hours; x.hoursFrom = "Google Maps"; });
           if (stores[selected] && stores[selected].google_id === id) $("sHours").innerHTML = panelHours(stores[selected], true);
           if (stores[selected] && stores[selected].google_id === id) renderReviews(d);
         })
@@ -663,16 +918,23 @@
 
     function renderReviews(d) {
       if (!d.rating) { $("sReviews").innerHTML = `<p class="note">No ratings on Google yet.</p>`; return; }
-      $("sReviews").innerHTML =
-        `<div class="score"><b>${d.rating.toFixed(1)}</b><div><span class="stars">${stars(d.rating)}</span><small>${d.count} reviews on Google</small></div></div>` +
-        d.reviews.map(rv => `<article class="review"><header>${esc(rv.author)}<span>${stars(rv.rating)}</span></header><p>${esc(rv.text)}</p></article>`).join("") +
-        `<a class="more" href="${d.url}" target="_blank" rel="noopener">See all on Google Maps</a>`;
+      const box = $("sReviews"), url = typeof d.url === "string" && d.url.startsWith("https://") ? d.url : null;
+      box.innerHTML =
+        `<div class="score"><b>${d.rating.toFixed(1)}</b><div>${stars(d.rating)}<small>${esc(d.count)} reviews on Google Maps</small></div></div>` +
+        (d.reviews || []).map(rv => `<article class="review"><header>${esc(rv.author)}${stars(rv.rating)}</header><p>${esc(rv.text)}</p><button class="rmore" hidden>Read more</button></article>`).join("") +
+        (url ? `<a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener">See all on Google Maps${ICON.arrow}</a>` : "");
+      // Read more only on reviews that are actually cut off
+      box.querySelectorAll(".review").forEach(r => {
+        const p = r.querySelector("p");
+        r.querySelector(".rmore").hidden = p.scrollHeight <= p.clientHeight + 1;
+      });
     }
 
-    // tap a review to read all of it
     $("sReviews").addEventListener("click", e => {
-      const r = e.target.closest(".review");
-      if (r) r.classList.toggle("open");
+      const b = e.target.closest(".rmore");
+      if (!b) return;
+      const open = b.closest(".review").classList.toggle("open");
+      b.textContent = open ? "Show less" : "Read more";
     });
 
     function tagPills(s) {
@@ -697,7 +959,8 @@
     }
     // returns { open, text }, or null when we don't have hours for that store
     function hoursStatus(s) {
-      const h = typeof s.hours === "string" ? JSON.parse(s.hours) : s.hours;
+      let h = s.hours;
+      if (typeof h === "string") { try { h = JSON.parse(h); } catch (e) { return null; } }
       if (!h || !h.length) return null;
       if (h.length === 1 && h[0][0] === 0 && h[0][1] === WEEK) return { open: true, text: "Open 24 hours" };
       const now = nowInVirginia();
@@ -713,7 +976,9 @@
     }
     // in the panel, say so when no hours exist, but wait for Google's answer first
     function panelHours(s, loaded) {
-      return statusHtml(s) || (loaded || !s.google_id ? `<p class="note">Hours not listed.</p>` : "");
+      const st = statusHtml(s);
+      if (st) return st + (s.hoursFrom ? `<small class="hsrc">Hours from ${s.hoursFrom}</small>` : "");
+      return loaded || !s.google_id ? `<p class="note">Hours not listed.</p>` : "";
     }
 
     function hoverCard(s) {
@@ -726,7 +991,7 @@
     const labels = L.layerGroup().addTo(map);
     function drawLabels() {
       labels.clearLayers();
-      if (map.getZoom() < LABEL_ZOOM || !markers.length) return;
+      if (map.getZoom() < LABEL_ZOOM || !markers.length || (tripShown() && swapping === null)) return;
       const active = kind || query || picking(), bounds = map.getBounds(), taken = [];
       // the selected store gets its name first, then skip any name that would overlap one already placed
       const ids = selected === null ? order : [selected, ...order.filter(i => i !== selected)];
@@ -734,16 +999,389 @@
         const s = stores[i];
         if ((active && !matches(s)) || !bounds.contains([s.lat, s.lon])) return;
         const p = map.latLngToContainerPoint([s.lat, s.lon]);
-        const box = { l: p.x + 10, t: p.y - 9, r: p.x + 14 + s.name.length * 6.8, b: p.y + 9 };
+        const gap = 10;
+        const box = { l: p.x + gap, t: p.y - 11, r: p.x + gap + 4 + s.name.length * 6.8, b: p.y + 11 };
         if (taken.some(o => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t)) return;
         taken.push(box);
         L.marker([s.lat, s.lon], {
           interactive: false, keyboard: false,
-          icon: L.divIcon({ className: "store-label", html: esc(s.name), iconSize: null, iconAnchor: [-10, 8] })
+          icon: L.divIcon({ className: "store-label", html: esc(s.name), iconSize: null, iconAnchor: [-gap, 8] })
         }).addTo(labels);
       });
     }
     map.on("moveend zoomend", drawLabels);
+
+    /* ---------- trip planner: the closest stores fill the trip, Caroline's /api/trip_planner puts them in the shortest order ---------- */
+    const MAX_STOPS = 6;  // her planner tries every order, so it stays small
+    let tripCount = 4, tripKind = "all", trip = [], tripLegs = null, tripMiles = 0, tripSeq = 0, tripRoad = null, swapping = null;
+    const locked = [], excluded = new Set(), tripLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map);
+    const tripOpen = () => document.body.classList.contains("tripmode");
+    const tripLive = () => tripOpen() || locked.length > 0;
+    const tripShown = () => tripOpen() && trip.length > 0;
+
+    // stores you picked stay, then the closest stores of the kind you chose fill the other slots
+    function pickStops() {
+      const keep = locked.slice(0, tripCount);
+      const pool = start ? order.filter(i => !keep.includes(i) && !excluded.has(i) && (tripKind === "all" || kindOf(stores[i]) === tripKind)) : [];
+      return keep.concat(pool.slice(0, tripCount - keep.length));
+    }
+
+    // what the map shows. It only changes once the new route is ready, so the old one stays up (dimmed) while the next one loads
+    let drawn = null, loading = false, fresh = false, dragging = false;
+    const ptsOf = t => [start, ...t.map(i => [stores[i].lat, stores[i].lon])];
+    function setLoading(on) {
+      loading = on;
+      $("map").classList.toggle("routing", on);
+      routeFade();
+      $("trip").classList.toggle("busy", on && !!drawn);
+    }
+    // hidden while you're changing the start, dimmed while the next route loads
+    function routeFade() {
+      if (routeGL) ["route", "route-dash"].forEach(id => routeGL.setPaintProperty(id, "line-opacity", editStart ? 0 : loading ? 0.35 : 1));
+    }
+
+    // everything that decides the trip. If it hasn't changed since the route was drawn, reopening the tab reuses it
+    let drawnKey = null, planKey = null;
+    const tripKey = () => JSON.stringify([tripCount, tripKind, locked, [...excluded], start]);
+    function planTrip() {
+      if (editStart) setEdit(false);  // any other change to the trip ends the start edit
+      const seq = ++tripSeq;
+      planKey = tripKey();
+      trip = pickStops(); tripLegs = null; tripRoad = null;
+      if (swapping !== null && !trip.includes(swapping)) { swapping = null; standing(); }  // the stop being swapped dropped off the trip
+      // her planner needs a start, so never call it without one
+      if (!start || !trip.length) { drawn = null; setLoading(false); return drawTrip(); }
+      setLoading(true);
+      drawTrip();
+      const stops = trip.slice();
+      fetch("/api/trip_planner", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ start, stops: stops.map(i => ({ id: stores[i].id, lat: stores[i].lat, lon: stores[i].lon })) })
+      })
+        .then(r => r.json())
+        .then(d => {
+          if (seq !== tripSeq) return;  // a newer plan already started
+          if (d.error) throw d.error;
+          trip = d.order.map(id => stops.find(i => stores[i].id === id));
+          tripLegs = d.legs; tripMiles = d.total_miles;
+          drawTrip();
+          setTimeout(() => roadTrip(seq, true), 250);  // a short wait so quick clicks don't spam the free road server
+        })
+        .catch(() => { if (seq === tripSeq) { drawn = null; drawnKey = null; setLoading(false); drawTrip("Couldn't plan the trip right now."); } });
+    }
+
+    // road path + drive time from the free OSRM server. If it fails, the trip shows straight lines instead
+    function roadTrip(seq, fit) {
+      if (seq !== tripSeq) return;
+      const pts = ptsOf(trip).map(p => `${p[1]},${p[0]}`).join(";");
+      fetch(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=false&steps=true&geometries=geojson`, { signal: AbortSignal.timeout(8000) })
+        .then(r => r.json())
+        .then(d => {
+          if (seq !== tripSeq) return;
+          if (d.code !== "Ok") throw d.code;
+          tripRoad = d.routes[0].legs.map(l => ({
+            path: l.steps.flatMap(s => s.geometry.coordinates).map(c => [c[1], c[0]]),
+            mi: l.distance / 1609.34, min: Math.round(l.duration / 60)
+          }));
+          revealRoute(seq, fit);
+        })
+        .catch(() => { if (seq === tripSeq) revealRoute(seq, fit, "Road times didn't load, so these are straight lines."); });
+    }
+
+    // swap the map to the new route: the camera moves first, then the new line draws in and the bubbles pop up
+    function revealRoute(seq, fit, msg) {
+      const next = { trip: trip.slice(), road: tripRoad, legs: tripLegs, miles: tripMiles };
+      let done = false;
+      const reveal = () => {
+        if (done || seq !== tripSeq) return;
+        done = true; drawn = next; drawnKey = next.road ? planKey : null; setLoading(false);
+        fresh = true; drawTrip(msg); fresh = false;
+      };
+      if (fit && fitTrip()) { map.once("moveend", reveal); setTimeout(reveal, 1000); } else reveal();
+    }
+
+    function drawTrip(msg) {
+      document.querySelectorAll("#stopSeg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === tripCount));
+      $("tripN").textContent = trip.length || "";
+      const ready = tripLegs && !loading;
+      const startRow = start
+        ? `<li><span></span><i class="num start">${startMark()}</i><div><b>${startKind === "me" ? "My location" : "Dropped pin"}</b></div><button class="rm" data-act="edit">${editStart ? "Cancel" : "Change"}</button></li>`
+          + (editStart ? `<li class="empty">${PICK_START}</li>` : "")
+        : `<li class="empty">Set a start to plan a trip.<div class="btns"><button data-act="locate">Use my location</button><button data-act="pick">Pick on map</button></div></li>`;
+      // leave the list alone mid-drag so the row in your hand doesn't vanish
+      if (!dragging) $("stops").innerHTML = startRow + (trip.length
+        ? trip.map((i, k) => swapping === i
+          ? `<li class="swap" data-i="${i}"><span></span><i class="num">${k + 1}</i><div><b>Tap a store on the map</b><span>to swap out ${esc(stores[i].name)}</span></div><button class="rm" data-swap="${i}">Cancel</button></li>`
+          : `<li data-i="${i}"><span class="grip" aria-label="Drag to reorder"><svg viewBox="0 0 14 12"><path d="M1 2h12M1 6h12M1 10h12"/></svg></span><i class="num">${k + 1}</i><div><b>${esc(stores[i].name)}</b><span>${esc(stores[i].city)}${ready && tripRoad ? ` · ${tripRoad[k].mi.toFixed(1)} mi · ${tripRoad[k].min} min` : ready ? ` · ${tripLegs[k].toFixed(1)} mi` : ""}</span></div><span class="acts"><button class="rm" data-swap="${i}">Swap</button>${trip.length > 1 ? `<button class="rm del" data-del="${i}" aria-label="Remove ${esc(stores[i].name)}">${ICON.x}</button>` : ""}</span></li>`).join("")
+        : start ? `<li class="empty">No stores match.</li>` : "");
+
+      // the readouts follow the route on the map, so they change at the same moment it does
+      const road = drawn && drawn.road, mins = road ? road.reduce((a, l) => a + l.min, 0) : 0;
+      const hr = Math.floor(mins / 60), min = mins % 60;
+      $("tripMiles").textContent = !drawn ? "--" : (road ? road.reduce((a, l) => a + l.mi, 0) : drawn.miles).toFixed(1);
+      $("tripTime").classList.toggle("long", !!(road && hr && min));
+      $("tripTime").innerHTML = !road ? "--" : !hr ? `${min}<small>min</small>` : `${hr}<small>hr</small>` + (min ? ` ${min}<small>min</small>` : "");
+      $("tripNote").textContent = msg || "";
+
+      // Google Maps button: Caroline is hooking this up, so for now it only lights up when there's a trip
+      $("go").setAttribute("aria-disabled", drawn && trip.length ? "false" : "true");
+
+      drawRoute();
+      syncAdd();
+      drawList();  // dims the other dots and hides their names
+      drawPins();
+    }
+
+    // the route on the map, only while the trip window is open. Road lines, or dashed straight ones if the roads failed
+    function drawRoute() {
+      tripLayer.clearLayers();
+      cancelAnimationFrame(drawRoute.raf);
+      const lines = tripShown() && drawn ? (drawn.road ? drawn.road.map(l => l.path) : [ptsOf(drawn.trip)]) : [];
+      if (routeGL) return glRoute(lines, !drawn?.road);
+      if (!lines.length) return;
+      lines.forEach((path, k) => {
+        const dash = drawn.road ? null : "6 8";
+        const line = L.polyline(path, { color: "#6B3035", weight: 6, opacity: 1, interactive: false, className: "trip-line", dashArray: dash }).addTo(tripLayer);
+        if (fresh && drawn.road && !reduceMotion) inkIn(line._path, k * 180);
+      });
+    }
+    // same route inside the base map. A fresh route still draws in leg by leg like a pen stroke
+    function glRoute(lines, dash) {
+      const src = routeGL.getSource("route");
+      const feats = parts => ({ type: "FeatureCollection", features: parts.filter(c => c.length > 1)
+        .map(c => ({ type: "Feature", properties: { dash }, geometry: { type: "LineString", coordinates: c } })) });
+      const legs = lines.map(path => path.map(([la, lo]) => [lo, la]));
+      if (!fresh || dash || reduceMotion) return src.setData(feats(legs));
+      // running length along each leg, to cut it at any fraction
+      const runs = legs.map(c => c.reduce((acc, p, j) => (acc.push(j ? acc[j - 1] + Math.hypot(p[0] - c[j - 1][0], p[1] - c[j - 1][1]) : 0), acc), []));
+      const cut = (c, run, f) => {
+        const goal = f * run[run.length - 1];
+        let j = 1; while (j < c.length && run[j] < goal) j++;
+        if (j >= c.length) return c;
+        const t = (goal - run[j - 1]) / (run[j] - run[j - 1] || 1), a = c[j - 1], b = c[j];
+        return [...c.slice(0, j), [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]];
+      };
+      const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, t0 = performance.now();
+      const frame = now => {
+        const fs = legs.map((c, k) => ease(Math.min(1, Math.max(0, (now - t0 - k * 180) / 600))));
+        src.setData(feats(legs.map((c, k) => cut(c, runs[k], fs[k]))));
+        if (fs.some(f => f < 1)) drawRoute.raf = requestAnimationFrame(frame);
+      };
+      drawRoute.raf = requestAnimationFrame(frame);
+    }
+    // draws a leg in like a pen stroke (backup map only)
+    function inkIn(p, delay) {
+      if (!p || !p.getTotalLength) return;
+      const len = p.getTotalLength();
+      p.animate([{ strokeDasharray: `${len} ${len}`, strokeDashoffset: `${len}` }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: "0" }],
+        { duration: 600, delay, easing: "ease-in-out", fill: "backwards" });
+    }
+
+    // one bubble per stop. It sits above the store, or flips below when it would cover another bubble
+    // each bubble tries above, below, right, then left of its dot and takes the side that covers the least
+    const MINI_ZOOM = 11.5;  // below this the bubbles only show their number
+    function drawPins() {
+      pinLayer.clearLayers();
+      $("map").classList.remove("mini");
+      if (!tripShown() || !drawn) return;
+      const pop = fresh && !reduceMotion ? " pop" : "", g = 15, pad = 4;
+      const pts = drawn.trip.map(i => map.latLngToContainerPoint([stores[i].lat, stores[i].lon]));
+      const els = drawn.trip.map((i, k) => {
+        const s = stores[i], p = pts[k];
+        const leg = drawn.road ? `${drawn.road[k].min} min drive` : `${drawn.legs[k].toFixed(1)} mi`;
+        const pin = L.marker([s.lat, s.lon], {
+          keyboard: false, zIndexOffset: 1000, riseOnHover: true, riseOffset: 2000,
+          icon: L.divIcon({ className: "stop-pin" + pop, iconSize: [0, 0],
+            html: `<span class="ring"></span><div class="bub" style="animation-delay:${k * 90}ms"><i class="num">${k + 1}</i><div><b>${esc(s.name)}</b><small>${leg}</small></div></div>` })
+        }).addTo(pinLayer);
+        pin.on("click", () => { if (!document.body.classList.contains("picking")) swapping !== null ? swapTo(i) : select(i); });
+        return pin.getElement();
+      });
+      // puts each bubble on its least crowded side; returns the worst overlap left over
+      const place = () => {
+        const taken = pts.map(p => ({ l: p.x - 9, r: p.x + 9, t: p.y - 9, b: p.y + 9 }));
+        const cover = (b, k) => taken.reduce((sum, o, j) => j === k ? sum :
+          sum + Math.max(0, Math.min(b.r, o.r) - Math.max(b.l, o.l)) * Math.max(0, Math.min(b.b, o.b) - Math.max(b.t, o.t)), 0);
+        let worst = 0;
+        els.forEach((el, k) => {
+        const p = pts[k];
+        el.classList.remove("below", "right", "left");
+        const bub = el.querySelector(".bub"), w = bub.offsetWidth + pad * 2, h = bub.offsetHeight + pad * 2;
+        const sides = {
+          up:    { l: p.x - w / 2, r: p.x + w / 2, t: p.y - g - h, b: p.y - g },
+          below: { l: p.x - w / 2, r: p.x + w / 2, t: p.y + g, b: p.y + g + h },
+          right: { l: p.x + g, r: p.x + g + w, t: p.y - h / 2, b: p.y + h / 2 },
+          left:  { l: p.x - g - w, r: p.x - g, t: p.y - h / 2, b: p.y + h / 2 },
+        };
+        let best = "up";
+        for (const side in sides) if (cover(sides[side], k) < cover(sides[best], k)) best = side;
+        if (best !== "up") el.classList.add(best);
+        worst = Math.max(worst, cover(sides[best], k));
+        taken.push(sides[best]);
+        });
+        return worst;
+      };
+      // zoomed far out, or full bubbles would bump into each other: numbers only
+      if (map.getZoom() < MINI_ZOOM || place() > 40) { $("map").classList.add("mini"); place(); }
+    }
+    map.on("zoomend", drawPins);
+
+    // zoom so the whole route fits between the sidebar and the trip window, with room for the bubbles
+    function fitTrip() {
+      if (!tripOpen() || !trip.length) return false;
+      const panel = $("panel"), left = document.body.classList.contains("closed") ? 30 : panel.offsetLeft + panel.offsetWidth + 20;
+      map.flyToBounds(L.latLngBounds(ptsOf(trip)),
+        { paddingTopLeft: [left + 60, 90], paddingBottomRight: [90, 90], maxZoom: 14, duration: reduceMotion ? 0 : 0.8 });
+      return true;
+    }
+
+    // Add to trip on a store page: locks it in and adds a slot, unless it was already an auto stop
+    function addStop(i) {
+      if (locked.length >= MAX_STOPS) { toast(`Trips max out at ${MAX_STOPS} stops.`); return false; }
+      excluded.delete(i);
+      if (!trip.includes(i)) tripCount = Math.min(MAX_STOPS, tripCount + 1);
+      if (!locked.includes(i)) locked.push(i);
+      planTrip();
+      return true;
+    }
+    function removeStop(i) {
+      excluded.add(i);
+      const k = locked.indexOf(i);
+      if (k >= 0) locked.splice(k, 1);
+      tripCount = Math.max(1, Math.min(tripCount, trip.length) - 1);
+      planTrip();
+    }
+
+    // Change: pick any store on the map to take this stop's place
+    function startSwap(i) {
+      if (editStart) setEdit(false);
+      swapping = swapping === i ? null : i;
+      pick(false);
+      drawTrip();
+    }
+    function endSwap() {
+      if (swapping === null) return;
+      swapping = null;
+      standing();
+      drawTrip();
+    }
+    // the new store takes the old one's place in the order; the rest of the trip stays put
+    function swapTo(j) {
+      if (trip.includes(j)) return toast("That one's already on the trip. Tap another store.");
+      const old = swapping, k = locked.indexOf(old), at = trip.indexOf(old);
+      excluded.add(old); excluded.delete(j);
+      if (k >= 0) locked[k] = j; else locked.push(j);
+      swapping = null; standing();
+      if (at < 0 || loading || !tripLegs) return planTrip();
+      const now = trip.slice(); now[at] = j;
+      planKey = tripKey(); reorder(now);
+    }
+
+    function syncAdd() {
+      if (selected === null) return;
+      const on = trip.includes(selected);
+      $("sAdd").innerHTML = on ? `On trip${ICON.check}` : swapping !== null ? `Swap in for stop ${trip.indexOf(swapping) + 1}` : "Add to trip";
+      $("sAdd").classList.toggle("on", on);
+    }
+    $("sAdd").onclick = () => {
+      if (swapping !== null && !trip.includes(selected)) { swapTo(selected); return openTrip(true); }
+      const ok = trip.includes(selected) ? (removeStop(selected), true) : addStop(selected);
+      if (ok && !reduceMotion) $("tabTrip").animate([{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 260, easing: "ease-out" });
+    };
+
+    // the Trip tab swaps the panel to the trip view and shows the route; the Stores tab hides it again
+    function openTrip(on) {
+      if (on === tripOpen()) return;
+      document.body.classList.toggle("tripmode", on);
+      $("tabTrip").setAttribute("aria-pressed", on);
+      $("tabStores").setAttribute("aria-pressed", !on);
+      if (!on) return drawTrip();  // a swap in progress stays on, so you can find the store in Stores
+      document.body.classList.remove("closed");
+      if (loading && planKey === tripKey()) { if (drawn) fitTrip(); drawTrip(); }  // already on its way
+      else if (drawn && drawnKey === tripKey()) { trip = drawn.trip.slice(); fitTrip(); drawTrip(); }  // same trip as last time: show it right away
+      else { drawn = null; planTrip(); }  // new trip: nothing on the map until it's ready
+    }
+    $("tabStores").onclick = () => openTrip(false);
+    $("tabTrip").onclick = () => openTrip(true);
+    // fewer stops drops auto stops first; your picked stores only go once nothing else is left
+    document.querySelectorAll("#stopSeg button").forEach(b => b.onclick = () => { tripCount = +b.dataset.n; locked.splice(tripCount); planTrip(); });
+    document.querySelectorAll(".kinds button").forEach(b => b.onclick = () => {
+      tripKind = b.dataset.k;
+      document.querySelectorAll(".kinds button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      excluded.clear(); planTrip();
+    });
+    // drag a stop by its three lines: the row lifts and follows the pointer, a dashed gap shows where it lands, and the others slide out of the way
+    $("stops").addEventListener("pointerdown", e => {
+      const g = e.target.closest(".grip");
+      if (!g || !tripLegs || dragging || e.button !== 0) return;
+      e.preventDefault();
+      const li = g.closest("li"), list = $("stops"), r0 = li.getBoundingClientRect(), y0 = e.clientY, h = r0.height;
+      const all = [...list.querySelectorAll("li[data-i]")], first = all[0].getBoundingClientRect().top, n = all.length - 1;
+      const others = () => [...list.querySelectorAll("li[data-i]")].filter(r => r !== li);
+      let slot = all.indexOf(li);
+      const ph = document.createElement("li");
+      ph.className = "ph"; ph.style.height = h + "px";
+      list.insertBefore(ph, li);
+      dragging = true;
+      Object.assign(li.style, { position: "fixed", left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", margin: "0" });
+      li.classList.add("drag"); document.body.classList.add("dragging");
+
+      const move = ev => {
+        const dy = Math.max(first - h / 3 - r0.top, Math.min(ev.clientY - y0, first + n * h + h / 3 - r0.top));
+        li.style.transform = `translateY(${dy}px) scale(1.03)`;
+        const want = Math.max(0, Math.min(n, Math.round((r0.top + dy - first) / h)));
+        if (want === slot) return;
+        slot = want;
+        // FLIP: note where each row is, move the gap, then slide each row from its old spot to its new one
+        const rows = others(), before = rows.map(r => r.getBoundingClientRect().top);
+        rows.forEach(r => r.getAnimations().forEach(a => a.cancel()));
+        list.insertBefore(ph, rows[slot] || null);
+        if (!reduceMotion) rows.forEach((r, k) => {
+          const d = before[k] - r.getBoundingClientRect().top;
+          if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+        });
+      };
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+        const land = () => {
+          li.removeAttribute("style"); li.classList.remove("drag", "settle"); document.body.classList.remove("dragging");
+          list.insertBefore(li, ph); ph.remove(); dragging = false;
+          const now = [...list.querySelectorAll("li[data-i]")].map(r => +r.dataset.i);
+          if (now.join() !== trip.join()) reorder(now); else drawTrip();
+        };
+        if (reduceMotion) return land();
+        // settle into the gap before the list redraws
+        li.style.transition = "transform .16s cubic-bezier(.2,.8,.2,1), box-shadow .16s";
+        li.style.transform = `translateY(${ph.getBoundingClientRect().top - r0.top}px)`;
+        li.classList.add("settle");
+        setTimeout(land, 170);
+      };
+      addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    });
+    function reorder(now) {
+      if (editStart) setEdit(false);
+      const seq = ++tripSeq;
+      trip = now; tripRoad = null;
+      const pts = ptsOf(trip);
+      tripLegs = trip.map((_, k) => miles(pts[k], pts[k + 1]));
+      tripMiles = tripLegs.reduce((a, b) => a + b, 0);
+      setLoading(true);
+      drawTrip();
+      setTimeout(() => roadTrip(seq, false), 250);
+    }
+
+    $("stops").addEventListener("click", e => {
+      const w = e.target.closest("[data-swap]");
+      if (w) return startSwap(+w.dataset.swap);
+      const del = e.target.closest("[data-del]");
+      if (del) return removeStop(+del.dataset.del);
+      const a = e.target.closest("[data-act]");
+      if (!a) return;
+      endSwap();
+      if (a.dataset.act === "locate") locate();
+      else if (a.dataset.act === "pick") pick(true);
+      else setEdit(!editStart);  // same Change / Cancel as Near you
+    });
 
     /* ---------- stores + map dots ---------- */
     fetch("data/stores.json")
@@ -753,10 +1391,14 @@
         sortStores();
 
         markers = stores.map((s, i) => {
-          const m = L.circleMarker([s.lat, s.lon], {
-            radius: 6, color: "#1F1A17", weight: 2.5, fillColor: PIN[kindOf(s)], fillOpacity: 1
+          // a pinned dot keeps its size while the map zooms (the old circle dots stretched during a fly)
+          const m = L.marker([s.lat, s.lon], {
+            keyboard: false, icon: L.divIcon({ className: "spot", iconSize: [0, 0], html: `<i style="background:${PIN[kindOf(s)]}"></i>` })
           }).addTo(map);
-          m.on("click", () => { if (!document.body.classList.contains("picking")) select(i); });
+          m.on("click", () => {
+            if (document.body.classList.contains("picking")) return;
+            swapping !== null && tripOpen() ? swapTo(i) : select(i);  // in the Stores tab a tap opens the page, which has the swap button
+          });
           m.bindTooltip(() => hoverCard(s), { direction: "top", offset: [0, -8], opacity: 1, className: "card" });
           return m;
         });

@@ -1,8 +1,27 @@
 import json
 import os
+import re
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
+
+
+def known_ids():
+    """The Google place IDs in our own store list. Only these get looked up, so nobody can spend the key on other places."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "stores.json")) as f:
+            return {s["google_id"] for s in json.load(f) if s.get("google_id")}
+    except OSError:
+        return None  # file not bundled: fall back to the shape check below
+
+
+KNOWN = known_ids()
+
+
+def allowed(place_id):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,200}", place_id or ""):
+        return False
+    return KNOWN is None or place_id in KNOWN
 
 
 def minute_of_week(point):
@@ -39,15 +58,16 @@ def get_reviews(place_id):
         "reviews": [{"author": rv["authorAttribution"]["displayName"],
                      "rating": rv["rating"],
                      "text": rv.get("text", {}).get("text", "")}
-                    for rv in place.get("reviews", [])[:3]],
+                    for rv in place.get("reviews", [])
+                    if "rating" in rv and "displayName" in rv.get("authorAttribution", {})][:3],
     }
 
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         place_id = parse_qs(urlparse(self.path).query).get("id", [None])[0]
-        if not place_id:
-            body, status = {"error": "Missing id"}, 400
+        if not allowed(place_id):
+            body, status = {"error": "Unknown store"}, 400
         else:
             try:
                 body, status = get_reviews(place_id), 200
