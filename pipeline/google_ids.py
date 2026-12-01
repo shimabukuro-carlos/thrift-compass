@@ -36,6 +36,11 @@ def find(s):
 OUT = "data/google_ids.csv"
 FRESH = "--fresh" in sys.argv  # monthly full run: search every store again
 
+# no key: keep the last run's file untouched, stores just show without reviews
+if not os.environ.get("GOOGLE_PLACES_KEY"):
+    print("WARNING: no GOOGLE_PLACES_KEY, kept the last", OUT)
+    sys.exit()
+
 # reuse results from the last run, including misses
 saved = {}
 if os.path.exists(OUT) and not FRESH:
@@ -46,24 +51,27 @@ if os.path.exists(OUT) and not FRESH:
 fixes = {r["id"]: r for r in csv.DictReader(open(OVERRIDES))}
 
 stores = list(csv.DictReader(open("data/raw/overture.csv")))
+rows = []
 calls = blanks = 0
+for s in stores:
+    o = fixes.get(s["id"], {})
+    if o.get("lat"):
+        s["lat"], s["lon"] = o["lat"], o["lon"]
+    if o.get("google_id"):
+        row = [s["id"], o["google_id"], "no", "no"]
+    elif s["id"] in saved:
+        r = saved[s["id"]]
+        row = [s["id"], r["google_id"], r["thrift"], r["closed"]]
+    else:
+        row = [s["id"], *find(s)]
+        calls += 1
+    blanks += not row[1]
+    rows.append(row)
+
+# write only after every search worked, so a crash never wipes the last run
 with open(OUT, "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["id", "google_id", "thrift", "closed"])
-    for s in stores:
-        o = fixes.get(s["id"], {})
-        if o.get("lat"):
-            s["lat"], s["lon"] = o["lat"], o["lon"]
-        if o.get("google_id"):
-            row = [s["id"], o["google_id"], "no", "no"]
-        elif s["id"] in saved:
-            r = saved[s["id"]]
-            row = [s["id"], r["google_id"], r["thrift"], r["closed"]]
-        else:
-            row = [s["id"], *find(s)]
-            calls += 1
-        blanks += not row[1]
-        w.writerow(row)
+    w.writerows(rows)
 
 print("Done |", calls, "Google calls |", blanks, "with no Google ID")
-
