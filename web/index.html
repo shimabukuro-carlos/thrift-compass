@@ -1319,6 +1319,23 @@
     // what the map shows. It only changes once the new route is ready, so the old one stays up (dimmed) while the next one loads
     let drawn = null, loading = false, fresh = false, dragging = false;
     const ptsOf = t => [start, ...t.map(i => [stores[i].lat, stores[i].lon])];
+  
+    // Google Maps link for the trip as it's currently shown (includes drags and swaps)
+    const mapsUrl = () => {
+      const where = i => {
+        const s = stores[i];
+        return s.address
+          ? [s.address, s.city, "VA"].filter(Boolean).join(", ")
+          : `${s.lat},${s.lon}`;   // no address: coordinates still work
+      };
+      const p = new URLSearchParams({
+        api: "1", origin: `${start[0]},${start[1]}`,
+        destination: where(trip[trip.length - 1]), travelmode: "driving"
+      });
+      if (trip.length > 1) p.set("waypoints", trip.slice(0, -1).map(where).join("|"));
+      return "https://www.google.com/maps/dir/?" + p;
+    };
+  
     function setLoading(on) {
       loading = on;
       $("map").classList.toggle("routing", on);
@@ -1415,8 +1432,11 @@
       $("tripTime").innerHTML = !road ? "--" : !hr ? `${min}<small>min</small>` : `${hr}<small>hr</small>` + (min ? ` ${min}<small>min</small>` : "");
       $("tripNote").textContent = msg || "";
 
-      // Google Maps button: Caroline is hooking this up, so for now it only lights up when there's a trip
-      $("go").setAttribute("aria-disabled", drawn && trip.length ? "false" : "true");
+      // Google Maps button: lights up when there's a trip, and links to the trip as shown
+      const hasTrip = drawn && trip.length;
+      $("go").setAttribute("aria-disabled", hasTrip ? "false" : "true");
+      if (hasTrip) { $("go").href = mapsUrl(); $("go").target = "_blank"; $("go").rel = "noopener"; }
+      else $("go").removeAttribute("href");  // an anchor with an href would still navigate while disabled
 
       drawRoute();
       syncAdd();
