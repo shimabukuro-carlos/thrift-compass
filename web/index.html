@@ -167,6 +167,7 @@
       font-weight: 700; cursor: pointer; transition: transform 90ms, box-shadow 90ms;
     }
     .allbar:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .allbar[hidden] { display: none; }
 
     /* filter chips */
     .chip { height: 30px; padding: 0 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper-hi); font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -594,6 +595,7 @@
             <button class="allbar" data-kind="all"><span>All stores</span><span id="nAll"></span></button>
             <button class="allbar nearbtn" id="nearBtn"><span>Near you</span><i class="si" id="nearBtnIcon"></i></button>
           </div>
+          <button class="allbar" id="newBar" data-kind="new" hidden><span>New stores</span><span id="nNew"></span></button>
           <div class="nearhead"><h3 class="near"><i class="si" id="nearIcon"></i>Near you</h3><button class="rm" id="loc">Change</button></div>
           <div id="nearBox"></div>
         </div>
@@ -869,7 +871,7 @@
     const has = (s, tag) => (s.tags || "").split("|").includes(tag);
     const kindOf = s => has(s, "vintage") ? "vintage"
       : has(s, "consignment") || s.category === "second_hand_clothing_store" ? "clothes" : "thrift";
-    const titles = { near: "Near you", all: "All stores", thrift: "Thrift stores", clothes: "Clothing stores", vintage: "Vintage stores" };
+    const titles = { near: "Near you", all: "All stores", new: "New stores", thrift: "Thrift stores", clothes: "Clothing stores", vintage: "Vintage stores" };
     // what the shopper wants: the same three inputs as Caroline's recommend_stores()
     const want = { ownership: new Set(), tags: new Set(), maxDist: null };
     let stores = [], markers = [], kind = null, query = "", selected = null;
@@ -927,10 +929,19 @@
     const picking = () => want.ownership.size || want.tags.size || want.maxDist !== null;
 
     function matches(s) {
-      if (kind && kind !== "all" && kind !== "near" && kindOf(s) !== kind) return false;
+      if (kind && kind !== "all" && kind !== "near" && kind !== "new" && kindOf(s) !== kind) return false;
+      if (kind === "new" && !isNew(s)) return false;
       if (!passes(s)) return false;
       return !query || `${s.name} ${s.address} ${s.city}`.toLowerCase().includes(query);
     }
+
+    // stores added to the dataset in the last NEW_DAYS days get a "New" tag; no date = not new
+    const NEW_DAYS = 30;
+    const isNew = s => {
+      if (!s.added) return false;
+      const t = Date.parse(s.added);
+      return !isNaN(t) && Date.now() - t < NEW_DAYS * 864e5;
+    };
 
     function drawList() {
       const active = kind || query || picking();
@@ -950,6 +961,8 @@
       $("count").textContent = n;
       for (const k in KINDS) $("n_" + k).textContent = stores.filter(s => kindOf(s) === k && passes(s)).length;
       $("nAll").textContent = stores.filter(passes).length;
+      $("newBar").hidden = !stores.some(isNew);
+      $("nNew").textContent = stores.filter(s => isNew(s) && passes(s)).length;
       $("filterN").textContent = (want.ownership.size + want.tags.size + (want.maxDist !== null)) || "";
       $("maxDist").disabled = !start;
       $("maxDist").title = start ? "" : "Set a start first";
