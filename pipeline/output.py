@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from datetime import date
 
 import duckdb
 
@@ -35,6 +36,21 @@ for s in stores:
 print(sum(not s["google_id"] for s in stores), "stores with no Google ID")
 
 last = len(json.load(open(OUT))) if os.path.exists(OUT) else 0
+
+# give date the store first appeared in dataset
+# known stores keep date they have
+old = json.load(open(OUT)) if os.path.exists(OUT) else []
+known = {s['id']: s.get('added') for s in old}
+today = date.today().isoformat()
+for s in stores:
+    if s['id'] in known:
+        s['added'] = known[s['id']]
+    elif old:
+        s['added'] = today
+        print("New store:", s['name'])
+    else:
+        s['added'] = None
+
 print("Stores:", last, "->", len(stores))
 if last and len(stores) < last * (1 - MAX_DROP) and not FORCE:
     print("STOPPED: lost more than 20% of stores, site not updated. Check, then rerun with --force")
