@@ -1,3 +1,5 @@
+"""Downloads the raw store lists: Overture places in a box around Williamsburg and OSM second-hand and charity shops within 30 miles."""
+
 import json
 import urllib.request
 

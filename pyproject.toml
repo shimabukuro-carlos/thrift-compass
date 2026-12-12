@@ -1,7 +1,7 @@
 [project]
 name = "thrift-compass"
 version = "0.1.0"
-description = "Add your description here"
+description = "Thrift store map and trip planner for the Williamsburg area, rebuilt monthly from Overture, OSM, and Google data"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

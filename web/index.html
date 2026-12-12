@@ -77,7 +77,7 @@
     #map::after { inset: var(--bezel); box-shadow: inset 0 0 0 2.5px var(--ink), inset 0 0 26px rgba(31,26,23,.3); }
     .leaflet-bottom.leaflet-right { right: calc(var(--bezel) + 44px); bottom: calc(var(--bezel) + 2px); }
 
-    /* map credits: tucked behind the (i) button */
+    /* map credits: tucked into the (i) button */
     #credit {
       position: fixed; z-index: 1000; right: calc(var(--bezel) + 12px); bottom: calc(var(--bezel) + 12px); width: 26px; height: 26px; padding: 0;
       border: 2.5px solid var(--ink); border-radius: 50%; background: var(--paper-hi); color: var(--ink); font: 700 13px "Space Mono", monospace; cursor: pointer;
@@ -498,7 +498,7 @@
   .ddbtn { height: 36px; box-shadow: none; border-width: 2px; }
   .ddbtn:active { transform: none; background: var(--paper); }
   /* footer: miles and time are one quiet line above the button */
-  #trip .tf { padding: 10px 18px; gap: 8px; }
+  #trip .tf { padding: 10px 18px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
   #trip .lcds { display: flex; align-items: baseline; gap: 6px; }
   #trip .lcdbox { display: inline-flex; padding: 0; border: 0; background: none; box-shadow: none; }
   #trip .lcdbox span { display: none; }
@@ -558,17 +558,21 @@
   </style>
 </head>
 <body>
+  <!-- intro animation: the logo spins in, then flies up into the top bar -->
   <div id="intro" hidden aria-hidden="true">
     <div id="logo"><div class="wipe"><img class="ring" src="img/ring.png" alt=""><img class="tie" src="img/tie.png" alt=""></div></div>
   </div>
 
+  <!-- top bar: logo and name -->
   <header id="topbar">
     <div class="mark" id="mark"><img class="r" src="img/ring.png" alt=""><img class="t" src="img/tie.png" alt=""></div>
     <h1>thrift compass</h1>
   </header>
 
+  <!-- the map (Leaflet draws everything inside this) -->
   <div id="map"></div>
 
+  <!-- the sidebar on a laptop, the sheet you drag up on a phone -->
   <aside id="panel" class="win">
     <div class="grab" aria-hidden="true"></div>
     <div class="tabs" id="tabs">
@@ -583,6 +587,7 @@
         <input id="q" type="search" placeholder="Search stores" autocomplete="off">
       </label>
     </div>
+    <!-- the three sliding screens: tiles, list, store page -->
     <div class="views">
       <div class="view" id="vBrowse">
         <div class="scroll">
@@ -634,6 +639,7 @@
         </div>
       </div>
     </div>
+    <!-- the trip planner, shown when you press the Trip tab -->
     <section id="trip" aria-label="Your trip">
       <div class="auto">
         <div class="seg" id="stopSeg" role="group" aria-label="Number of stops"><span>Stops</span><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="false">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button><button data-n="6" aria-pressed="false">6</button></div>
@@ -663,10 +669,13 @@
   </aside>
 
 
+  <!-- the message bar at the top of the map -->
   <div id="toast" class="win" hidden><span id="toastMsg"></span><button id="toastX" aria-label="Cancel"><span class="tx">Cancel</span><svg class="xi" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1 1 9"/></svg></button></div>
 
+  <!-- the (i) button for map credits -->
   <button id="credit" aria-label="Map credits" aria-expanded="false">i</button>
 
+  <!-- brings the sidebar back after you hide it -->
   <button class="toggle" id="open" aria-label="Show sidebar">
     <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14M4.5 7h1.5M4.5 10h1.5"/></svg>
   </button>
@@ -682,7 +691,9 @@
     document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     document.addEventListener("gesturestart", e => e.preventDefault());
 
-    const map = L.map("map", { zoomControl: false, zoomSnap: 0.5, wheelPxPerZoomLevel: 160, wheelDebounceTime: 60 }).setView([37.2707, -76.7075], 10);
+    const HOME = [37.2707, -76.7075];  // Williamsburg, the center of our 30-mile search
+    const map = L.map("map", { zoomControl: false, minZoom: 9, maxZoom: 18, maxBounds: [[35.8, -78.6], [38.7, -74.8]], maxBoundsViscosity: 1.0, zoomSnap: 0.5,
+     wheelPxPerZoomLevel: 160, wheelDebounceTime: 60 }).setView(HOME, 10);
     const zoomBox = L.control.zoom({ position: "topright" }).addTo(map).getContainer();
     const homeBtn = L.DomUtil.create("a", "gohome", zoomBox);
     homeBtn.href = "#"; homeBtn.setAttribute("role", "button"); homeBtn.title = "Go to my location"; homeBtn.setAttribute("aria-label", "Go to my location");
@@ -693,6 +704,7 @@
     // credits show when the map opens, then tuck behind the (i) after 5 seconds or the first time you move the map
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     const creditBtn = document.getElementById("credit");
+    // opens or closes the map credits under the (i) button
     function showCredits(on) {
       document.body.classList.toggle("credits", on);
       creditBtn.setAttribute("aria-expanded", on);
@@ -754,6 +766,7 @@
 
     /* ---------- phones: the panel is a sheet with three heights, like Apple Maps ---------- */
     const phone = matchMedia("(max-width: 699px)");
+    // true when a store page is open and the trip tab isn't
     const storeView = () => document.body.classList.contains("storeview") && !tripOpen();
     // how tall the panel would be with nothing scrolling: the header plus every row of the open screen
     function contentH() {
@@ -776,13 +789,16 @@
       peek: () => storeView()  // a store: just its header; otherwise just the two tabs
         ? $("panel").clientTop + document.querySelector(".views").offsetTop + document.querySelector("#vStore .shead").offsetHeight
         : $("tabs").offsetTop + $("tabs").offsetHeight,
-      half: () => Math.min(tripOpen() ? innerHeight - $("topbar").offsetHeight - 8 : Math.round(innerHeight * 0.46), contentH()),  // the trip tab stretches to its route  // never taller than what's in it
+      // trip tab grows to fit its route, but never taller than the content
+      half: () => Math.min(tripOpen() ? innerHeight - $("topbar").offsetHeight - 8 : Math.round(innerHeight * 0.46), contentH()),
       full: () => Math.min(innerHeight - $("topbar").offsetHeight - 8, contentH()),
     };
     let sheet = "peek", freeH = 0;  // starts small, like Apple Maps: just the two tabs. "free" is a height you let go at
     // a free height only gets clamped when the content changes: never under the tabs, never taller than what's in it
     const heightOf = s => s === "free" ? Math.max(SHEET.peek(), Math.min(freeH, SHEET.full())) : SHEET[s]();
+    // how tall the phone sheet is right now (0 on a laptop, where there's no sheet)
     function sheetH() { return phone.matches ? heightOf(sheet) : 0; }
+    // snaps the phone sheet to peek, half, full, or a free height you dragged it to
     function setSheet(s, px) {
       if (!phone.matches) return;
       const was = sheet; sheet = s; $("panel").dataset.sheet = s;
@@ -790,6 +806,7 @@
       $("panel").style.height = heightOf(s) + "px";
       if ((s !== was || (s === "free" && px !== undefined)) && tripShown() && drawn) fitTrip();
     }
+    // re-fits the sheet when the screen turns or resizes; on a laptop it lets the CSS decide
     function fitSheet() {
       if (phone.matches) setSheet(sheet); else $("panel").style.height = "";
     }
@@ -868,6 +885,7 @@
     // Caroline's tags decide the box: vintage first, then consignment or clothing stores, everything else is a thrift store
     const KINDS = { thrift: "Thrift", clothes: "Clothing", vintage: "Vintage" };
     const PIN = { thrift: "var(--maroon)", clothes: "var(--stripe-mustard)", vintage: "var(--orange)" };
+    // does this store have this tag? tags are saved as one string like "vintage|charity"
     const has = (s, tag) => (s.tags || "").split("|").includes(tag);
     const kindOf = s => has(s, "vintage") ? "vintage"
       : has(s, "consignment") || s.category === "second_hand_clothing_store" ? "clothes" : "thrift";
@@ -878,7 +896,8 @@
     let start = null, startKind = null, startDot = null, order = [];
 
     // miles between two [lat, lon] points on the real (slightly squashed) earth,
-    // the same answer as geopy's geodesic() in Caroline's code (Vincenty's formula)
+    // same answer as geopy's geodesic() in Caroline's code. Vincenty's inverse formula on WGS-84
+    // (T. Vincenty, "Direct and Inverse Solutions of Geodesics on the Ellipsoid", Survey Review, 1975)
     function miles(p, q) {
       const r = Math.PI / 180, A = 6378137, f = 1 / 298.257223563, B = A * (1 - f);
       const U1 = Math.atan((1 - f) * Math.tan(p[0] * r)), U2 = Math.atan((1 - f) * Math.tan(q[0] * r)), L = (q[1] - p[1]) * r;
@@ -900,6 +919,7 @@
       const dS = BB * sinS * (cos2m + BB / 4 * (cosS * (2 * cos2m * cos2m - 1) - BB / 6 * cos2m * (4 * sinS * sinS - 3) * (4 * cos2m * cos2m - 3)));
       return B * AA * (sig - dS) / 1609.344;
     }
+    // miles from your start to store i, or null if there's no start yet
     const dist = i => start ? miles(start, [stores[i].lat, stores[i].lon]) : null;
     // closest first, then by name, like recommend_stores()
     function sortStores() {
@@ -909,6 +929,7 @@
 
     /* ---------- which screen the sidebar shows ---------- */
     const screens = ["vBrowse", "vList", "vStore"];
+    // slides the sidebar to screen n: 0 = tiles, 1 = list, 2 = store page
     function show(n) {
       document.body.classList.toggle("storeview", n === 2);
       screens.forEach((id, i) => {
@@ -926,8 +947,10 @@
       if (want.maxDist !== null && start && miles(start, [s.lat, s.lon]) > want.maxDist) return false;
       return true;
     }
+    // true if any filter chip or the distance limit is on
     const picking = () => want.ownership.size || want.tags.size || want.maxDist !== null;
 
+    // should this store show in the list? checks the box you opened, the filters, and the search
     function matches(s) {
       if (kind && kind !== "all" && kind !== "near" && kind !== "new" && kindOf(s) !== kind) return false;
       if (kind === "new" && !isNew(s)) return false;
@@ -943,6 +966,7 @@
       return !isNaN(t) && Date.now() - t < NEW_DAYS * 864e5;
     };
 
+    // rebuilds the store list, the counts on every tile, and dims the map dots that don't match
     function drawList() {
       const active = kind || query || picking();
       let html = "", n = 0;
@@ -978,6 +1002,7 @@
       drawNear();
       if (tripOpen()) drawTrip();
     }
+    // fills the Near you box: the 5 closest stores, or the start buttons if there's no start
     function drawNear() {
       $("nearBox").innerHTML = start && !editStart
         ? `<ul class="rows">${order.filter(i => passes(stores[i])).slice(0, 5).map(i => `<li><button data-i="${i}"><i class="dot ${kindOf(stores[i])}"></i><div><b>${esc(stores[i].name)}</b><small>${esc(stores[i].city)}</small></div><em>${dist(i).toFixed(1)} mi</em></button></li>`).join("")}</ul>`
@@ -989,6 +1014,7 @@
       $("nearIcon").outerHTML = start ? startMark().replace('class="si', 'id="nearIcon" class="si') : `<i class="si" id="nearIcon"></i>`;
     }
 
+    // opens the list for one box (thrift, vintage, near...)
     function showList(k) { kind = k; drawList(); show(1); if (phone.matches) setSheet("full"); }  // full = as tall as the stores need
 
     document.querySelectorAll(".tile, .allbar").forEach(t => t.onclick = () => showList(t.dataset.kind));
@@ -1007,6 +1033,7 @@
       e.target.classList.toggle("on", want.maxDist !== null);
       drawList();
     };
+    // clears every filter and the search, back to how the page loaded
     function resetFilters() {
       want.ownership.clear(); want.tags.clear(); want.maxDist = null;
       document.querySelectorAll(".filters button.chip").forEach(c => c.setAttribute("aria-pressed", false));
@@ -1050,6 +1077,7 @@
 
     /* ---------- the message bar: a standing prompt with Cancel while you're picking, or a short note that clears itself ---------- */
     const isPicking = () => document.body.classList.contains("picking");
+    // shows the message bar at the top of the map, with a Cancel button if cancel is true
     function showBar(msg, cancel) {
       clearTimeout(showBar.t);
       $("toast").classList.remove("out");
@@ -1064,18 +1092,21 @@
       t.classList.add("out");
       showBar.t = setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 200);
     }
+    // puts back the prompt that should be up right now (picking a start, swapping a stop), or hides the bar
     function standing() {
       clearTimeout(toast.t);
       if (isPicking()) showBar(phone.matches ? "Tap the map for your start" : "Tap the map to set your start", true);
       else if (swapping !== null) showBar(phone.matches ? "Pick a store to swap in" : "Tap a store on the map, or find one in Stores", true);
       else hideBar();
     }
+    // a short note that goes away after 3.5 seconds
     function toast(msg) {
       clearTimeout(toast.t);
       showBar(msg, isPicking() || swapping !== null);
       toast.t = setTimeout(standing, 3500);
     }
 
+    // turns tap-the-map-for-your-start on or off
     function pick(on) {
       document.body.classList.toggle("picking", on);
       if (on) setSheet("peek");
@@ -1098,12 +1129,13 @@
       wantNear = true; locate();
     };
 
+    // asks the browser for your location; too far away or blocked means you tap the map instead
     function locate() {
       const off = () => { pick(true); toast("Couldn't get your location. Tap the map instead."); };
       if (!navigator.geolocation) return off();
       navigator.geolocation.getCurrentPosition(p => {
         const here = [p.coords.latitude, p.coords.longitude];
-        if (miles(here, [37.2707, -76.7075]) > 45) { pick(true); return toast("You're too far from Williamsburg. Tap the map instead."); }
+        if (miles(here, HOME) > 45) { pick(true); return toast("You're too far from Williamsburg. Tap the map instead."); }
         // already starting here: just close the picker, nothing moves
         if (startKind === "me" && miles(here, start) < 0.05) return setEdit(false);
         setStart(here[0], here[1], "me");
@@ -1115,6 +1147,7 @@
     // the arrow under the zoom buttons: back to where you are. A start you picked on the map stays as it is
     let homeBusy = false;  // extra clicks while it's flying or waiting on GPS do nothing
     map.on("moveend", () => { if (homeBusy === "fly") homeBusy = false; });
+    // the home button: flies the map back to your start
     function goHome() {
       if (homeBusy) return;
       const fly = at => {
@@ -1137,12 +1170,14 @@
       m.setZIndexOffset(on ? 900 : 0);
     }
 
+    // un-highlights the store that was open
     function deselect() {
       if (selected !== null) markerStyle(selected, false);
       selected = null;
     }
 
     let mapBefore = null;  // where the map was before you opened a store, so X can take you back there
+    // opens store i: highlights its dot, fills the store page, loads its reviews
     function select(i) {
       if (selected === null) mapBefore = { center: map.getCenter(), zoom: map.getZoom() };
       deselect();
@@ -1173,6 +1208,7 @@
       map.flyTo(center, zoom, { duration: reduceMotion ? 0 : 0.8 });
     }
 
+    // the "x mi away" line and the Directions link on the store page
     function showDistance(s) {
       const i = stores.indexOf(s);
       $("sDist").textContent = start ? `${dist(i).toFixed(1)} mi away` : "";
@@ -1184,7 +1220,7 @@
       resetFilters();
       drawList();
       show(0);
-      const back = mapBefore || { center: [37.2707, -76.7075], zoom: 10 };
+      const back = mapBefore || { center: HOME, zoom: 10 };
       mapBefore = null;
       map.flyTo(back.center, back.zoom, { duration: reduceMotion ? 0 : 0.8 });
     };
@@ -1192,12 +1228,14 @@
     /* ---------- reviews ---------- */
     const reviewCache = {};
     const STAR = "M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z";
+    // draws 5 stars with the rating filled in, rounded to the nearest star
     function stars(n) {
       const k = Math.round(n);
       return `<span class="stars" role="img" aria-label="${k} out of 5 stars">` +
         [1, 2, 3, 4, 5].map(j => `<svg viewBox="0 0 20 20"${j <= k ? ' class="on"' : ""}><path d="${STAR}"/></svg>`).join("") + `</span>`;
     }
 
+    // gets Google reviews from our /api/reviews (saved after the first time so we don't ask twice)
     function showReviews(s) {
       const box = $("sReviews");
       if (!s.google_id) { box.innerHTML = `<p class="note">No Google reviews for this store yet.</p>`; return; }
@@ -1219,6 +1257,7 @@
         });
     }
 
+    // puts the rating and the reviews on the store page
     function renderReviews(d) {
       if (!d.rating) { $("sReviews").innerHTML = `<p class="note">No ratings on Google yet.</p>`; return; }
       const box = $("sReviews"), url = typeof d.url === "string" && d.url.startsWith("https://") ? d.url : null;
@@ -1240,6 +1279,7 @@
       b.textContent = open ? "Show less" : "Read more";
     });
 
+    // the little tags under a store's name: its kind, Local, Charity
     function tagPills(s) {
       const k = kindOf(s);
       return `<span class="tag ${k}">${KINDS[k]}</span>` +
@@ -1249,12 +1289,14 @@
 
     /* ---------- open or closed right now, in Virginia time. Hours come from OpenStreetMap or from the Google call a click already makes ---------- */
     const WEEK = 7 * 24 * 60, DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    // minutes since Sunday midnight in Virginia time, so hours work the same anywhere you open the site
     function nowInVirginia() {
       const p = {};
       new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" })
         .formatToParts(new Date()).forEach(x => p[x.type] = x.value);
       return DAYS.indexOf(p.weekday) * 1440 + (+p.hour) * 60 + (+p.minute);
     }
+    // turns minutes into a time like 9 AM or 5:30 PM
     function clock(m) {
       m = m % 1440;
       const h = Math.floor(m / 60), min = m % 60;
@@ -1273,6 +1315,7 @@
       const sameDay = Math.floor(next / 1440) === Math.floor(now / 1440) && next > now;
       return { open: false, text: `Closed until ${sameDay ? "" : DAYS[Math.floor(next / 1440)] + " "}${clock(next)}` };
     }
+    // the green open / red closed line for a store
     function statusHtml(s) {
       const st = hoursStatus(s);
       return st ? `<div class="status ${st.open ? "open" : "shut"}">${st.text}</div>` : "";
@@ -1284,6 +1327,7 @@
       return loaded || !s.google_id ? `<p class="note">Hours not listed.</p>` : "";
     }
 
+    // the little card when you hover a dot: name, city, miles, tags
     function hoverCard(s) {
       const away = start ? ` · ${dist(stores.indexOf(s)).toFixed(1)} mi` : "";
       return `<b>${esc(s.name)}</b><small>${esc(s.city)}${away}</small><div class="tags">${tagPills(s)}</div>`;
@@ -1292,6 +1336,7 @@
     /* ---------- store names on the map when you're zoomed in close ---------- */
     const LABEL_ZOOM = 13;
     const labels = L.layerGroup().addTo(map);
+    // writes store names next to the dots once you zoom in close
     function drawLabels() {
       labels.clearLayers();
       if (map.getZoom() < LABEL_ZOOM || !markers.length || (tripShown() && swapping === null)) return;
@@ -1318,6 +1363,7 @@
     const MAX_STOPS = 6;  // her planner tries every order, so it stays small
     let tripCount = 4, tripKind = "all", trip = [], tripLegs = null, tripMiles = 0, tripSeq = 0, tripRoad = null, swapping = null;
     const locked = [], excluded = new Set(), tripLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map);
+    // tripOpen: the trip tab is showing. tripLive: there's a trip to keep updated. tripShown: the trip tab has stops on it
     const tripOpen = () => document.body.classList.contains("tripmode");
     const tripLive = () => tripOpen() || locked.length > 0;
     const tripShown = () => tripOpen() && trip.length > 0;
@@ -1349,6 +1395,7 @@
       return "https://www.google.com/maps/dir/?" + p;
     };
   
+    // marks the trip as loading: dims the old route and the trip panel until the new one is ready
     function setLoading(on) {
       loading = on;
       $("map").classList.toggle("routing", on);
@@ -1363,6 +1410,7 @@
     // everything that decides the trip. If it hasn't changed since the route was drawn, reopening the tab reuses it
     let drawnKey = null, planKey = null;
     const tripKey = () => JSON.stringify([tripCount, tripKind, locked, [...excluded], start]);
+    // picks the stops, sends them to Caroline's /api/trip_planner for the shortest order, then draws it
     function planTrip() {
       if (editStart) setEdit(false);  // any other change to the trip ends the start edit
       const seq = ++tripSeq;
@@ -1420,6 +1468,7 @@
       if (fit && fitTrip()) { map.once("moveend", reveal); setTimeout(reveal, 1000); } else reveal();
     }
 
+    // rebuilds the trip panel: the start row, every stop, the miles and drive time, the Maps button
     function drawTrip(msg) {
       document.querySelectorAll("#stopSeg button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === tripCount));
       ddSync();
@@ -1505,6 +1554,7 @@
     // one bubble per stop. It sits above the store, or flips below when it would cover another bubble
     // each bubble tries above, below, right, then left of its dot and takes the side that covers the least
     const MINI_ZOOM = 11.5;  // below this the bubbles only show their number
+    // draws the numbered bubbles for each trip stop on the map
     function drawPins() {
       pinLayer.clearLayers();
       $("map").classList.remove("mini");
@@ -1570,6 +1620,7 @@
       planTrip();
       return true;
     }
+    // takes a stop off the trip and keeps it off, then re-plans with one fewer stop
     function removeStop(i) {
       excluded.add(i);
       const k = locked.indexOf(i);
@@ -1578,19 +1629,21 @@
       planTrip();
     }
 
-    // Change: pick any store on the map to take this stop's place
+    // Swap: pick any store on the map to take this stop's place
     function startSwap(i) {
       if (editStart) setEdit(false);
       swapping = swapping === i ? null : i;
       pick(false);
       drawTrip();
     }
+    // stops a swap without changing anything
     function endSwap() {
       if (swapping === null) return;
       swapping = null;
       standing();
       drawTrip();
     }
+    // closes any open popup or hover card on the map
     function closeBubbles() { map.closePopup(); markers.forEach(m => m.closeTooltip()); }
     // the new store takes the old one's place in the order; the rest of the trip stays put
     function swapTo(j) {
@@ -1605,6 +1658,7 @@
       planKey = tripKey(); reorder(now);
     }
 
+    // the Add to trip button on the store page: says On trip, Swap in, or Add
     function syncAdd() {
       if (selected === null) return;
       const on = trip.includes(selected);
@@ -1636,11 +1690,13 @@
     document.querySelectorAll("#stopSeg button").forEach(b => b.onclick = () => { tripCount = +b.dataset.n; locked.splice(tripCount); planTrip(); });
     // the phone dropdowns: a menu of the same choices, and picking one presses the same button
     const KIND_NAME = { all: "All", thrift: "Thrift", clothes: "Clothing", vintage: "Vintage" };
+    // updates the phone dropdowns so they show what's picked
     function ddSync() {
       stepSync();
       $("kindVal").innerHTML = (tripKind === "all" ? "" : `<i class="key ${tripKind}"></i>`) + KIND_NAME[tripKind];
       document.querySelectorAll("#kindDD .ddmenu button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === tripKind));
     }
+    // closes every dropdown menu
     function closeDD() {
       document.querySelectorAll(".dd").forEach(d => { d.querySelector(".ddmenu").hidden = true; d.querySelector(".ddbtn").setAttribute("aria-expanded", false); });
     }
@@ -1651,6 +1707,7 @@
     });
     // the stops stepper: - and + press the same hidden number button, 1 to 6
     var stepShown = null;
+    // updates the stops number and greys out - at 1 and + at 6
     function stepSync() {
       const val = $("stopVal"), up = tripCount > stepShown;
       val.textContent = tripCount;
@@ -1721,6 +1778,7 @@
       };
       addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     });
+    // after you drag a stop to a new spot: keeps your order, re-counts the miles, gets a new road route
     function reorder(now) {
       if (editStart) setEdit(false);
       const seq = ++tripSeq;
@@ -1748,7 +1806,7 @@
 
     /* ---------- stores + map dots ---------- */
     fetch("data/stores.json")
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw r; return r.json(); })
       .then(data => {
         stores = data.sort((a, b) => a.name.localeCompare(b.name));
         sortStores();
@@ -1776,7 +1834,9 @@
         });
         if ($("intro").hidden) rise();
         else new MutationObserver((_, o) => { if ($("intro").hidden) { o.disconnect(); rise(); } }).observe($("intro"), { attributes: true, attributeFilter: ["hidden"] });
-      });
+      })
+      .catch(() => toast("Couldn't load the stores. Try refreshing."));
+
 
     /* ---------- intro, once per visit ---------- */
     function playIntro() {

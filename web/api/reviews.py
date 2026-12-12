@@ -1,3 +1,5 @@
+"""Vercel function: returns a store's Google rating, top 3 reviews, and hours, only for stores in our list."""
+
 import json
 import os
 import re

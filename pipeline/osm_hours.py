@@ -1,3 +1,5 @@
+"""Takes opening hours from OSM for the stores that have them, so those stores need no Google call."""
+
 import csv
 import json
 import math
@@ -25,6 +27,8 @@ def expand_days(text):
     for part in text.replace(" ", "").split(","):
         if "-" in part:
             start, end = part.split("-")
+            if start not in DAYS or end not in DAYS:
+                raise ValueError(part)
             i = DAYS.index(start)
             while True:
                 days.append(i)
@@ -49,7 +53,12 @@ def parse_hours(text):
         if not match:
             print("SKIPPED:", text)
             return []
-        for day in expand_days(match.group(1)):
+        try:
+            days = expand_days(match.group(1))
+        except ValueError:  # OSM day codes like PH (public holiday)
+            print("SKIPPED:", text)
+            return []
+        for day in days:
             start = day * 1440 + to_minutes(match.group(2))
             hours.append([start, day * 1440 + to_minutes(match.group(3))])
     return sorted(hours)
@@ -63,7 +72,9 @@ for o in csv.DictReader(open("data/raw/osm.tsv"), delimiter="\t"):
     if not o["opening_hours"].strip():
         continue
     hours = parse_hours(o["opening_hours"])
-    point = (float(o["@lat"]), float(o["@lon"]))
+    if not hours:
+        continue
+    point = (float(o["@lat"]), float(o["@lon"]))    
     matched = [s for s in stores
                if miles(point, (float(s["lat"]), float(s["lon"]))) <= SAME_PLACE
                and name_words(o["name"]) & name_words(s["name"])]

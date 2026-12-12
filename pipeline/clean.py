@@ -35,15 +35,6 @@ def name_words(name):
         text = text.replace(long_name, short)
     return set(text.split()) - COMMON_WORDS
 
-#print(name_words("Disabled American Veterans Thrift Store"))
-#print(name_words("DAV Thrift Store"))
-#print(name_words("Goodwill Industries International, Inc."))
-
-#def load():
-    """Reads the raw Overture list without the permanently closed stores."""
-    return [s for s in csv.DictReader(open(RAW))
-            if s["operating_status"] != "permanently_closed"]
-
 def standardize(stores):
     """Replaces each address with the Census version and marks it verified."""
     rows = [{"id": s["id"], "street": s["address"], "city": s["city"],
@@ -65,12 +56,6 @@ def standardize(stores):
     print("Census matched:", sum(s["verified"] == "yes" for s in stores), "of", len(stores))
     return stores
 
-#stores = [s for s in csv.DictReader(open(RAW))
-#          if s["operating_status"] != "permanently_closed"]
-#stores = standardize(stores)
-#for s in stores[:5]:
-#   print(s["name"], "|", s["address"], "|", s["city"], s["zip"], s["verified"])
-
 def is_duplicate(a, b):
     """Two stores are the same if they sit within SAME_SPOT and share a name."""
     close = miles((float(a["lat"]), float(a["lon"])),
@@ -90,12 +75,6 @@ def dedupe(stores):
         else:
             kept.append(s)
     return kept
-
-# Tests: uncomment one at a time
-#raw = [s for s in csv.DictReader(open(RAW)) if s["operating_status"] != "permanently_closed"]
-# print(name_words("DAV Thrift Store"))  # {'dav'}
-# print(len(standardize(raw)))  # Census matched: 101 of 107
-#print(len(dedupe(raw)))  # 4 DUPLICATE lines, then 103
 
 def tidy_name(name):
     """Trims spaces and junk endings like ', Inc.' or '- Williamsburg, VA'."""

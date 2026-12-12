@@ -1,3 +1,5 @@
+"""Finds each store's Google place ID and flags stores Google says are closed or not thrift."""
+
 import csv
 import json
 import os
