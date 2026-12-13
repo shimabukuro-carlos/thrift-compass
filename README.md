@@ -33,6 +33,20 @@ Searching "thrift store" on Google Maps around Williamsburg gives you a mix of r
 
 <br>
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/map.png" width="760" alt="Thrift Compass on a laptop: the map of stores around Williamsburg with the sidebar open">
+</p>
+
+| Store page | Trip planner |
+| :---: | :---: |
+| <img src="docs/store.png" width="100%" alt="A store page with hours and Google reviews"> | <img src="docs/trip.png" width="100%" alt="A six-stop trip drawn on the map with drive times"> |
+| **Filters** | **On a phone** |
+| <img src="docs/filters.png" width="100%" alt="The filter chips open in the sidebar"> | <img src="docs/phone.png" width="240" alt="The site on a phone with the sheet pulled up"> |
+
+<br>
+
 ## How it works
 
 The data side is a Python pipeline that rebuilds one file, `web/data/stores.json`. The site reads that file and nothing else, so the map loads fast and costs nothing to host.
@@ -48,7 +62,7 @@ collect → google_ids → osm_hours → categorize_stores → clean → output 
 5. **Clean** (`clean.py`). Checks addresses against the US Census geocoder, removes duplicates, and keeps a store only if something backs it up: a thrift word in the name, an OSM tag, Google's thrift type, or a manual keep. Anything unsure goes to `data/review/unverified.csv` for a person to check instead of onto the map.
 6. **Output** (`output.py`). Joins everything into `stores.json` and prints a report of bad rows (no address, outside 30 miles, broken hours). If the store count drops more than 20% since the last run, it stops and does not publish.
 
-**The site** is one page, `web/index.html`, with no framework and no build step. Two small Python functions run on Vercel:
+**The site** is one page, `web/index.html`. Two small Python functions run on Vercel:
 
 - `api/reviews.py` gets a store's rating, reviews, and hours from Google. It only answers for stores in our list, and the API key never reaches the browser.
 - `api/trip_planner.py` orders the trip stops. This is the traveling salesman problem. With 6 stops there are only 720 possible orders, so it checks every one and picks the shortest, which is why the planner caps at 6.
@@ -95,20 +109,6 @@ The road route and drive times come from the public [OSRM](https://project-osrm.
 
 <br>
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/map.png" width="760" alt="Thrift Compass on a laptop: the map of stores around Williamsburg with the sidebar open">
-</p>
-
-| Store page | Trip planner |
-| :---: | :---: |
-| <img src="docs/store.png" width="100%" alt="A store page with hours and Google reviews"> | <img src="docs/trip.png" width="100%" alt="A six-stop trip drawn on the map with drive times"> |
-| **Filters** | **On a phone** |
-| <img src="docs/filters.png" width="100%" alt="The filter chips open in the sidebar"> | <img src="docs/phone.png" width="240" alt="The site on a phone with the sheet pulled up"> |
-
-<br>
-
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/) and an internet connection. From a terminal:
@@ -130,25 +130,6 @@ uv run --env-file .env python3 pipeline/run_all.py
 ```
 
 The map and the store list work locally. Reviews and the trip planner are Vercel functions, so they only run on the live site or under `vercel dev`.
-
-<details>
-<summary>Running one step at a time</summary>
-
-```
-uv run python3 pipeline/collect.py
-uv run --env-file .env python3 pipeline/google_ids.py
-uv run python3 pipeline/osm_hours.py
-uv run python3 pipeline/categorize_stores.py
-uv run python3 pipeline/clean.py
-uv run python3 pipeline/output.py
-```
-
-- Once a month, run `google_ids.py --fresh` to search every store again (about 110 Google calls).
-- With no key, `google_ids.py` keeps the last run's file and stores show without reviews.
-- If `output.py` stops because of a big drop, check its report, then rerun it with `--force`.
-- Manual fixes go in `data/review/overrides.csv`: keep a store, drop it, or fix a name or address.
-
-</details>
 
 <br>
 
@@ -172,8 +153,6 @@ web/data/          stores.json, the one file the site reads
 **Carlos Shimabukuro**: the pipeline (collect, Google IDs, hours, clean, output, run_all), the site, the reviews function, and the Vercel deploy.
 
 **Caroline**: store categories, the recommendation rules behind the filters, the trip planner, and the Google Maps trip link.
-
-Built for DATA 440 at William & Mary, Fall 2026, with Dr. Ron Smith.
 
 <br>
 
