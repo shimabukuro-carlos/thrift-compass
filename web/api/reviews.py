@@ -21,12 +21,14 @@ KNOWN = known_ids()
 
 
 def allowed(place_id):
+    """True if the ID looks like a Google place ID and belongs to one of our stores."""
     if not re.fullmatch(r"[A-Za-z0-9_-]{10,200}", place_id or ""):
         return False
     return KNOWN is None or place_id in KNOWN
 
 
 def minute_of_week(point):
+    """Google's {day, hour, minute} -> minutes since Sunday midnight."""
     return point["day"] * 1440 + point["hour"] * 60 + point.get("minute", 0)
 
 
@@ -36,7 +38,7 @@ def weekly_hours(place):
     for period in place.get("regularOpeningHours", {}).get("periods", []):
         # a period with no close means open all the time
         if "close" not in period:
-            return [[0, 10080]]
+            return [[0, 10080]]  # 10080 minutes in a week
         start, end = minute_of_week(period["open"]), minute_of_week(period["close"])
         # Saturday night into Sunday morning
         if end <= start:
@@ -46,6 +48,7 @@ def weekly_hours(place):
 
 
 def get_reviews(place_id):
+    """Asks Google for one store's rating, reviews, Maps link, and hours."""
     req = urllib.request.Request(
         f"https://places.googleapis.com/v1/places/{place_id}",
         headers={"X-Goog-Api-Key": os.environ["GOOGLE_PLACES_KEY"],
@@ -65,6 +68,7 @@ def get_reviews(place_id):
     }
 
 
+# Vercel looks for a class named exactly "handler"
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         place_id = parse_qs(urlparse(self.path).query).get("id", [None])[0]
@@ -81,5 +85,6 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(body).encode())
 
 
+# quick test from the terminal (needs GOOGLE_PLACES_KEY set)
 if __name__ == "__main__":
     print(json.dumps(get_reviews("ChIJKTx6LCXlsIkRwrG-oSsRs5E"), indent=2))

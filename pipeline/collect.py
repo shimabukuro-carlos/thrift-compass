@@ -15,6 +15,7 @@ W, E = -77.26, -76.16
 
 
 def pull_overture():
+    """Saves every second-hand store in the 30-mile circle from the newest Overture release."""
     release = json.load(urllib.request.urlopen("https://stac.overturemaps.org/catalog.json"))["latest"]
     print("Overture release:", release)
 
@@ -30,6 +31,7 @@ def pull_overture():
         FROM read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*', hive_partitioning=1)
         WHERE bbox.xmin BETWEEN {W} AND {E} AND bbox.ymin BETWEEN {S} AND {N}
           AND taxonomy.primary IN ('second_hand_store', 'second_hand_clothing_store')
+          -- 69 and 55 are miles per degree of latitude and longitude around Williamsburg
           AND sqrt(power((bbox.ymin - ({CENTER[0]})) * 69, 2) + power((bbox.xmin - ({CENTER[1]})) * 55, 2)) <= {RADIUS_MI}
     ) TO 'data/raw/overture.csv' (HEADER)
     """)
@@ -39,6 +41,8 @@ def pull_overture():
 
 
 def pull_osm():
+    """Saves OSM second-hand and charity shops within 30 miles to data/raw/osm.tsv."""
+    # Overpass wants the radius in meters (1609 per mile)
     query = f"""[out:csv(::type, ::id, name, shop, "addr:housenumber", "addr:street", "addr:city",
                      "addr:postcode", phone, website, opening_hours, ::lat, ::lon)];
     nwr["shop"~"^(second_hand|charity)$"](around:{RADIUS_MI * 1609},{CENTER[0]},{CENTER[1]});

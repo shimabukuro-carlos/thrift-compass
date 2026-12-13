@@ -2,8 +2,9 @@
 
 import csv
 import json
-import math
 import re
+
+from clean import miles
 
 # OpenStreetMap already has hours for some stores, so these cost no Google calls
 DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
@@ -11,13 +12,8 @@ SAME_PLACE = 0.3  # miles
 COMMON_WORDS = {"thrift", "store", "stores", "shop", "the", "and", "for", "of", "as"}
 
 
-def miles(a, b):
-    dy = (a[0] - b[0]) * 69
-    dx = (a[1] - b[1]) * 69 * math.cos(math.radians(a[0]))
-    return math.hypot(dx, dy)
-
-
 def name_words(name):
+    """Store name as a set of lowercase words without filler. One shared word counts as a match here, looser than clean.py."""
     return set(re.sub(r"[^a-z0-9 ]", " ", name.lower()).split()) - COMMON_WORDS
 
 
@@ -41,6 +37,7 @@ def expand_days(text):
 
 
 def to_minutes(clock):
+    """'09:30' -> 570"""
     hour, minute = clock.split(":")
     return int(hour) * 60 + int(minute)
 

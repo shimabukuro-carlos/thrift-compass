@@ -13,6 +13,7 @@ FIELDS = "places.id,places.displayName,places.location,places.businessStatus,pla
 def find(s):
     """Searches Google by name near our pin and returns (google_id, thrift, closed)."""
     here = (float(s["lat"]), float(s["lon"]))
+    # search by name, favoring results within 300 m of our pin
     body = {"textQuery": s["name"], "pageSize": 5,
             "locationBias": {"circle": {"center": {"latitude": here[0], "longitude": here[1]},
                                         "radius": 300.0}}}
@@ -27,6 +28,7 @@ def find(s):
     for p in json.load(urllib.request.urlopen(req)).get("places", []):
         theirs = name_words(p["displayName"]["text"])
         there = (p["location"]["latitude"], p["location"]["longitude"])
+        # same store if it is within SAME_SPOT and one name's words all appear in the other
         if miles(here, there) <= SAME_SPOT and ours and theirs and (ours <= theirs or theirs <= ours):
             thrift = "yes" if p.get("primaryType") == "thrift_store" else "no"
             closed = "yes" if p.get("businessStatus") == "CLOSED_PERMANENTLY" else "no"

@@ -1,4 +1,4 @@
-"""Cleans the raw Overture list: drops closed stores, fixes addresses, removes duplicates."""
+"""Cleans the raw Overture list: keeps real thrift stores, fixes addresses with the Census, removes duplicates and closed stores."""
 
 import csv
 import math
@@ -9,7 +9,7 @@ import censusgeocode
 
 RAW = "data/raw/overture.csv"
 CLEAN = "data/clean.csv"
-SAME_SPOT = 0.1  # if two stores are this many miles close it is the same store. 
+SAME_SPOT = 0.1  # two stores closer than this many miles, with the same name, are one store
 COMMON_WORDS = {"thrift", "store", "stores", "shop", "the", "and", "of", "inc", "llc"}
 ALIASES = {"disabled american veterans": "dav",
            "childrens hospital of the kings daughters": "chkd",
@@ -24,6 +24,7 @@ NOT_THRIFT = re.compile(r"furniture|outlet|pawn", re.I)  # Google or OSM alone c
 
 def miles(a, b):
     """Distance in miles between two (lat, lon) points."""
+    # 69 miles per degree of latitude, longitude degrees shrink by cos(latitude)
     dy = (a[0] - b[0]) * 69
     dx = (a[1] - b[1]) * 69 * math.cos(math.radians(a[0]))
     return math.hypot(dx, dy)

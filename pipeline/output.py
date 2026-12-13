@@ -29,6 +29,7 @@ stores = [dict(zip(result.columns, row)) for row in result.fetchall()]
 for s in stores:
     if not s["address"]:
         print("NO ADDRESS:", s["name"])
+    # 31, not 30: collect.py's distance math is rougher, so allow a mile of slack
     if miles(HOME, (float(s["lat"]), float(s["lon"]))) > 31:
         print("OUTSIDE 30 MI:", s["name"], "|", s["city"])
     if s["hours"] and not all(0 <= a < b for a, b in json.loads(s["hours"])):
@@ -56,6 +57,7 @@ if last and len(stores) < last * (1 - MAX_DROP) and not FORCE:
     print("STOPPED: lost more than 20% of stores, site not updated. Check, then rerun with --force")
     sys.exit(1)
 
+# one store per line so a git diff shows exactly which stores changed
 with open(OUT, "w") as f:
     f.write("[\n" + ",\n".join(json.dumps(s) for s in stores) + "\n]\n")
 print("Wrote", OUT)
