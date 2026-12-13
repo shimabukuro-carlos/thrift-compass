@@ -140,7 +140,7 @@ pipeline/          the six data steps + run_all.py
 data/raw/          what collect.py downloaded
 data/review/       overrides.csv (manual fixes), unverified.csv (stores to check)
 data/              in-between files: clean.csv, google_ids.csv, store_categories.csv, store_hours.csv
-recommendations/   Caroline's recommend_stores(), the filter rules the site uses
+recommendations/   recommend_stores(), the filter rules the site uses
 web/index.html     the whole site
 web/api/           reviews.py and trip_planner.py (Vercel functions)
 web/data/          stores.json, the one file the site reads
@@ -152,7 +152,7 @@ web/data/          stores.json, the one file the site reads
 
 **Carlos Shimabukuro**: the pipeline (collect, Google IDs, hours, clean, output, run_all), the site, the reviews function, and the Vercel deploy.
 
-**Caroline**: store categories, the recommendation rules behind the filters, the trip planner, and the Google Maps trip link.
+**Caroline Phillips**: store categories, the recommendation rules behind the filters, the trip planner, the Google Maps trip link, and new store notifications.
 
 <br>
 
